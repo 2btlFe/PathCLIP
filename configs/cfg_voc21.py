@@ -4,11 +4,12 @@ _base_ = './base_config.py'
 model = dict(
     name_path='./configs/cls_voc21.txt',
     prob_thd= 0.2     # 0.2  OURS  0.1 CLIP-B/16
+
 )
 
 # dataset settings
 dataset_type = 'PascalVOCDataset'
-data_root = ''
+data_root = '/workspace/hdd0/byeongcheol/TF_dataset/VOC2012'
 
 test_pipeline = [
     dict(type='LoadImageFromFile'),

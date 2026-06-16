@@ -9,7 +9,7 @@ model = dict(
 
 # dataset settings
 dataset_type = 'CityscapesDataset'
-data_root = ''
+data_root = '/workspace/hdd0/byeongcheol/TF_dataset/cityscapes'
 
 test_pipeline = [
     dict(type='LoadImageFromFile'),

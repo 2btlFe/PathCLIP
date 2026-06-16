@@ -1,0 +1,16 @@
+# Experiment results
+exp_results/
+policy_results_dual_bell
+results.xlsx
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Misc
+*.egg-info/
+dist/
+build/
+.DS_Store

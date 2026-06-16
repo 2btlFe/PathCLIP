@@ -355,8 +355,8 @@ class CustomTextCLIP(nn.Module):
         self.visual.set_grad_checkpointing(enable)
         self.text.set_grad_checkpointing(enable)
 
-    def encode_image(self, image, normalize: bool = False):
-        features = self.visual(image)
+    def encode_image(self, image, external_feats=None, beta=1.2, gamma=3.0, normalize: bool = False):
+        features = self.visual(image, external_feats, beta, gamma)
         return F.normalize(features, dim=-1) if normalize else features
 
     def encode_text(self, text, normalize: bool = False):

@@ -23,12 +23,13 @@ from mae import models_vit
 from mae.pos_embed import interpolate_pos_embed
 
 from myutils import UnNormalize
-
+import ipdb
 
 @MODELS.register_module()
 class ProxyCLIPSegmentation(BaseSegmentor):
     def __init__(self, clip_type, model_type, vfm_model, name_path, checkpoint=None, device=torch.device('cuda'),
-                 prob_thd=0.0, logit_scale=40, beta=1.2, gamma=3.0, slide_stride=112, slide_crop=336):
+                 prob_thd=0.0, logit_scale=40, beta=1.2, gamma=3.0, slide_stride=112, slide_crop=336,
+                 active_paths=None, attn_type='proxyclip'):
 
         data_preprocessor = SegDataPreProcessor(
             mean=[122.771, 116.746, 104.094],
@@ -39,10 +40,19 @@ class ProxyCLIPSegmentation(BaseSegmentor):
 
         self.clip = create_model(model_type, pretrained=clip_type, precision='fp16')
         self.clip.eval().to(device)
-        self.tokenizer = tokenizer.tokenize
+        try:
+            import open_clip as _oc
+            self.tokenizer = _oc.get_tokenizer(model_type)
+        except Exception:
+            self.tokenizer = tokenizer.tokenize
+        if active_paths is not None:
+            self.clip.visual.active_paths = active_paths
+        self.clip.visual.attn_type = attn_type
 
         self.vfm_model = vfm_model
-        if vfm_model == 'sam':
+        if attn_type == 'plain':
+            pass  # no VFM needed for plain inference
+        elif vfm_model == 'sam':
             self.vfm = sam_model_registry["vit_b"](checkpoint=checkpoint)
             # self.vfm = sam_model_registry["vit_l"](checkpoint=checkpoint)
 
@@ -71,10 +81,11 @@ class ProxyCLIPSegmentation(BaseSegmentor):
         else:
             print("vlm_model not supported")
 
-        self.vfm = self.vfm.half()
-        for p in self.vfm.parameters():
-            p.requires_grad = False
-        self.vfm.eval().to(device)
+        if attn_type != 'plain':
+            self.vfm = self.vfm.half()
+            for p in self.vfm.parameters():
+                p.requires_grad = False
+            self.vfm.eval().to(device)
 
         self.unnorm = UnNormalize([0.48145466, 0.4578275, 0.40821073], [0.26862954, 0.26130258, 0.27577711])
         self.norm = transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
@@ -110,12 +121,20 @@ class ProxyCLIPSegmentation(BaseSegmentor):
 
         clip_token_size = img.shape[-2] // self.clip.visual.patch_size[0], img.shape[-1] // self.clip.visual.patch_size[1]
 
+        # Inject text features for text-conditioned weight policies (VisionTransformer & TimmModel)
+        if getattr(self.clip.visual, 'weight_policy', None) is not None:
+            self.clip.visual.text_features_for_policy = self.query_features
+
         imgs_norm = [self.norm(self.unnorm(img[i])) for i in range(len(img))]
         imgs_norm = torch.stack(imgs_norm, dim=0)
-
         imgs_norm = imgs_norm.half()
 
-        if self.vfm_model == 'sam':
+        # CSA / plain: no VFM needed
+        if self.clip.visual.attn_type in ('csa', 'plain'):
+            I, J = clip_token_size
+            ex_feats = None
+
+        elif self.vfm_model == 'sam':
             patch_size = self.vfm.image_encoder.patch_embed.proj.kernel_size
             imgs_norm = F.interpolate(imgs_norm, size=(1024, 1024), mode='bilinear', align_corners=False)
             I, J = imgs_norm.shape[-2] // patch_size[0], imgs_norm.shape[-2] // patch_size[1]
@@ -205,6 +224,11 @@ class ProxyCLIPSegmentation(BaseSegmentor):
         w_grids = max(w_img - w_crop + w_stride - 1, 0) // w_stride + 1
         preds = img.new_zeros((batch_size, out_channels, h_img, w_img))
         count_mat = img.new_zeros((batch_size, 1, h_img, w_img))
+
+        crop_imgs = []
+        bboxs = []
+        pads = []
+
         for h_idx in range(h_grids):
             for w_idx in range(w_grids):
                 y1 = h_idx * h_stride
@@ -218,25 +242,32 @@ class ProxyCLIPSegmentation(BaseSegmentor):
                 # pad image when (image_size % patch_size != 0)
                 H, W = crop_img.shape[2:]  # original image shape
                 pad = self.compute_padsize(H, W, 56)
+                pads.append(pad)
 
                 if any(pad):
                     crop_img = nn.functional.pad(crop_img, pad)  # zero padding
-                crop_seg_logit = self.forward_feature(crop_img).detach()
+                
+                crop_imgs.append(crop_img)
+                bboxs.append((x1, x2, y1, y2))
+                
+        crop_imgs = torch.cat(crop_imgs, dim=0)
+        crop_seg_logit = self.forward_feature(crop_imgs).detach()
+        
+        for idx in range(len(bboxs)):
+            x1, x2, y1, y2 = bboxs[idx]
+            logit_idx = crop_seg_logit[idx].unsqueeze(0)
+            pad = pads[idx]
 
-                torch.cuda.empty_cache()
+            if any(pad):
+                l, t = pad[0], pad[2]
+                logit_idx = logit_idx[:, :, t:t+(y2-y1), l:l+(x2-x1)]
 
-                # mask cutting for padded image
-                if any(pad):
-                    l, t = pad[0], pad[2]
-                    crop_seg_logit = crop_seg_logit[:, :, t:t + H, l:l + W]
+            preds += nn.functional.pad(logit_idx,
+                                        (int(x1), int(preds.shape[3] - x2), int(y1),
+                                        int(preds.shape[2] - y2)))
 
-                preds += nn.functional.pad(crop_seg_logit,
-                                           (int(x1), int(preds.shape[3] - x2), int(y1),
-                                            int(preds.shape[2] - y2)))
-
-                count_mat[:, :, y1:y2, x1:x2] += 1
-        assert (count_mat == 0).sum() == 0
-
+            count_mat[:, :, y1:y2, x1:x2] += 1
+        
         preds = preds / count_mat
         img_size = img_metas[0]['ori_shape'][:2]
         logits = nn.functional.interpolate(preds, size=img_size, mode='bilinear')

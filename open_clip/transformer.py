@@ -11,6 +11,7 @@ import numpy as np
 
 from .utils import to_2tuple
 from .pos_embed import get_2d_sincos_pos_embed
+from .path_weight_policy import PathWeightPolicy
 
 
 class LayerNormFp32(nn.LayerNorm):
@@ -359,6 +360,9 @@ class VisionTransformer(nn.Module):
         self.grid_size = (image_height // patch_height, image_width // patch_width)
         self.final_ln_after_pool = final_ln_after_pool  # currently ignored w/ attn pool enabled
         self.output_dim = output_dim
+        self.active_paths = None  # if set, only these path keys contribute to s
+        self.weight_policy = None    # PathWeightPolicy instance or None
+        self.text_features_for_policy = None  # (Q, D) for text-conditioned policies
 
         self.conv1 = nn.Conv2d(in_channels=3, out_channels=width, kernel_size=patch_size, stride=patch_size, bias=False)
 
@@ -521,13 +525,32 @@ class VisionTransformer(nn.Module):
         token_size = h // self.patch_size[0], w // self.patch_size[1]
 
         x = x.permute(1, 0, 2)  # NLD -> LND
-        for blk in self.transformer.resblocks[:-1]:
-            x = blk(x)
+
+        # path별 수집
+        paths = {}
+        paths['conv'] = x.clone()
+
+        for idx, blk in enumerate(self.transformer.resblocks[:-1]):
+            attn_path = blk.ls_1(blk.attention(q_x=blk.ln_1(x)))
+            ffn_path = blk.ls_2(blk.mlp(blk.ln_2(x + attn_path)))
+            paths[f'Layer_{idx}_attn'] = attn_path
+            paths[f'Layer_{idx}_ffn'] = ffn_path
+            x = x + attn_path + ffn_path
+
+        if self.weight_policy is not None:
+            weights = self.weight_policy.compute_weights(paths, self.text_features_for_policy)
+            s = PathWeightPolicy.weighted_sum(paths, weights)
+        elif self.active_paths is None:
+            s = sum(paths.values())
+        else:
+            active_vals = [v for k, v in paths.items() if k in self.active_paths]
+            s = sum(active_vals) if active_vals else torch.zeros_like(x)
+
         for blk in self.transformer.resblocks[-1:]:
             if ex_feats is not None:
-                x =  self.custom_attn(blk.attn, blk.ln_1(x), ex_feats=ex_feats, beta=beta, gamma=gamma, token_size=token_size)
+                x = self.custom_attn(blk.attn, blk.ln_1(s), ex_feats=ex_feats, beta=beta, gamma=gamma, token_size=token_size)
             else:
-                x = blk(x)
+                x = blk(s)
                 x = x[1:]
 
         x = x.permute(1, 0, 2)  # LND -> NLD
