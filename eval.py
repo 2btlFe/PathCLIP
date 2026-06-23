@@ -33,7 +33,7 @@ def parse_args():
     parser.add_argument('--attn-type', type=str, default=None, choices=['proxyclip', 'csa', 'plain'],
                         help='Attention type: proxyclip (VFM-guided), csa (Q·Qᵀ+K·Kᵀ), or plain (standard forward, spatial tokens).')
     parser.add_argument('--weight-policy', type=str, default=None,
-                        choices=['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance'],
+                        choices=['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance', 'attn_boost_ffn_cut', 'multi_layer_fusion', 'measured_boost', 'locality_semantic_gap', 'multi_layer_fusion_lsg'],
                         help='Path weighting policy.')
     parser.add_argument('--ablation-dir', type=str, default=None,
                         help='Ablation results dir for --weight-policy ablation.')
@@ -51,7 +51,91 @@ def parse_args():
     parser.add_argument('--ffn-sigma', type=float, default=0.3,
                         help='DualBell: ffn Gaussian sigma. Default 0.3.')
     parser.add_argument('--conv-weight', type=float, default=1.0,
-                        help='DualBell: scalar weight for conv path. Default 1.0.')
+                        help='DualBell / AttnBoostFfnCut: scalar weight for conv path. Default 1.0.')
+    parser.add_argument('--dual-bell-additive', action='store_true',
+                        help='DualBell: weight = 1.0 + boost * gaussian instead of weight = gaussian outright. Avoids ever zeroing a layer.')
+    parser.add_argument('--dual-bell-attn-boost', type=float, default=1.0,
+                        help='DualBell: peak additive boost magnitude for attn paths (additive mode only). Default 1.0.')
+    parser.add_argument('--dual-bell-ffn-boost', type=float, default=1.0,
+                        help='DualBell: peak additive boost magnitude for ffn paths (additive mode only). Default 1.0.')
+    # attn_boost_ffn_cut args
+    parser.add_argument('--attn-boost', type=float, default=1.4,
+                        help='AttnBoostFfnCut: peak multiplier for early-mid attn paths. Default 1.4.')
+    parser.add_argument('--attn-boost-start', type=float, default=0.0,
+                        help='AttnBoostFfnCut: depth where attn boost starts ramping up from 1.0. Default 0.0.')
+    parser.add_argument('--attn-boost-peak', type=float, default=0.3,
+                        help='AttnBoostFfnCut: depth of peak attn boost. Default 0.3.')
+    parser.add_argument('--attn-boost-end', type=float, default=0.65,
+                        help='AttnBoostFfnCut: depth where attn boost decays back to 1.0. Default 0.65.')
+    parser.add_argument('--ffn-cut', type=float, default=0.5,
+                        help='AttnBoostFfnCut: multiplier for early ffn paths (depth 0). Default 0.5.')
+    parser.add_argument('--ffn-cut-end', type=float, default=0.35,
+                        help='AttnBoostFfnCut: depth where ffn weight recovers to 1.0. Default 0.35.')
+    # multi_layer_fusion args (matches SC-CLIP's multi_start_idx/multi_end_idx: start
+    # inclusive, end EXCLUSIVE -- e.g. start=3, end=10 sums cumulative states x_3..x_9)
+    parser.add_argument('--start-layer', type=int, default=3,
+                        help='MultiLayerFusion: first layer index (inclusive) of the fusion window. Default 3.')
+    parser.add_argument('--end-layer', type=int, default=10,
+                        help='MultiLayerFusion: last layer index (EXCLUSIVE) of the fusion window. Default 10.')
+    parser.add_argument('--fusion-additive', action='store_true',
+                        help='MultiLayerFusion: weight = 1.0 (uniform) + telescoped coefficient, instead of replacing weight outright. Avoids deleting layers outside the window.')
+    parser.add_argument('--fusion-apply-to', type=str, default='both', choices=['both', 'attn', 'ffn', 'none'],
+                        help='MultiLayerFusion: which path type gets the telescoped window boost. Default both.')
+    parser.add_argument('--attn-start-layer', type=int, default=None,
+                        help='MultiLayerFusion: override --start-layer for attn paths only. Default: same as --start-layer.')
+    parser.add_argument('--attn-end-layer', type=int, default=None,
+                        help='MultiLayerFusion: override --end-layer for attn paths only. Default: same as --end-layer.')
+    parser.add_argument('--ffn-start-layer', type=int, default=None,
+                        help='MultiLayerFusion: override --start-layer for ffn paths only. Default: same as --start-layer.')
+    parser.add_argument('--ffn-end-layer', type=int, default=None,
+                        help='MultiLayerFusion: override --end-layer for ffn paths only. Default: same as --end-layer.')
+    parser.add_argument('--attn-scale', type=float, default=1.0,
+                        help='MultiLayerFusion: global multiplier on every attn weight. Default 1.0.')
+    parser.add_argument('--attn-early-boost', type=float, default=1.0,
+                        help='MultiLayerFusion: multiplier on attn at depth 0, ramping to 1.0 by --attn-early-boost-end. Default 1.0 (no boost).')
+    parser.add_argument('--attn-early-boost-end', type=float, default=0.35,
+                        help='MultiLayerFusion: depth where the attn-early-boost ramp recovers to 1.0. Default 0.35.')
+    parser.add_argument('--ffn-scale', type=float, default=1.0,
+                        help='MultiLayerFusion: global multiplier on every ffn weight. Default 1.0.')
+    parser.add_argument('--ffn-early-cut', type=float, default=1.0,
+                        help='MultiLayerFusion: multiplier on ffn at depth 0, ramping to 1.0 by --ffn-early-cut-end. Default 1.0 (no cut).')
+    parser.add_argument('--ffn-early-cut-end', type=float, default=0.35,
+                        help='MultiLayerFusion: depth where the ffn-early-cut ramp recovers to 1.0. Default 0.35.')
+    parser.add_argument('--attn-region', type=str, default=None, choices=['early', 'mid', 'late', 'midlate'],
+                        help='MultiLayerFusion: depth band (n_layers split into thirds) where --attn-region-scale is applied to attn paths only.')
+    parser.add_argument('--attn-region-scale', type=float, default=1.0,
+                        help='MultiLayerFusion: multiplier applied to attn paths within --attn-region. Default 1.0.')
+    parser.add_argument('--ffn-region', type=str, default=None, choices=['early', 'mid', 'late', 'midlate'],
+                        help='MultiLayerFusion: depth band where --ffn-region-scale is applied to ffn paths only.')
+    parser.add_argument('--ffn-region-scale', type=float, default=1.0,
+                        help='MultiLayerFusion: multiplier applied to ffn paths within --ffn-region. Default 1.0.')
+    parser.add_argument('--global-scale', type=float, default=1.0,
+                        help='MultiLayerFusion: final multiplier applied to every weight. Default 1.0.')
+    # text_align / discriminability / spatial_variance additive-safety args
+    parser.add_argument('--text-align-additive', action='store_true',
+                        help='TextAlign: weight = 1.0 + boost * sim instead of weight = sim outright. Avoids ever zeroing a path.')
+    parser.add_argument('--text-align-boost', type=float, default=1.0,
+                        help='TextAlign: peak additive boost magnitude (additive mode only). Default 1.0.')
+    parser.add_argument('--discriminability-additive', action='store_true',
+                        help='Discriminability: weight = 1.0 + boost * gap instead of weight = gap outright. Avoids ever zeroing a patch.')
+    parser.add_argument('--discriminability-boost', type=float, default=1.0,
+                        help='Discriminability: peak additive boost magnitude (additive mode only). Default 1.0.')
+    parser.add_argument('--spatial-variance-additive', action='store_true',
+                        help='SpatialVariance: weight = 1.0 + boost * max(stack-1,0) instead of weight = stack outright. Avoids suppressing below-average paths.')
+    parser.add_argument('--spatial-variance-boost', type=float, default=1.0,
+                        help='SpatialVariance: peak additive boost magnitude (additive mode only). Default 1.0.')
+    # locality_semantic_gap args
+    parser.add_argument('--lsg-kappa-attn', type=float, default=1.0,
+                        help='LocalitySemanticGap: peak per-patch boost magnitude for attn paths. Default 1.0.')
+    parser.add_argument('--lsg-kappa-ffn', type=float, default=1.0,
+                        help='LocalitySemanticGap: peak per-patch boost magnitude for ffn paths. Default 1.0.')
+    # measured_boost args
+    parser.add_argument('--measured-k-attn', type=float, default=1.0,
+                        help='MeasuredBoost: max additive boost for attn paths (scaled by normalized locality_ap). Default 1.0.')
+    parser.add_argument('--measured-k-ffn', type=float, default=1.0,
+                        help='MeasuredBoost: max additive boost for ffn paths (scaled by normalized text_align). Default 1.0.')
+    parser.add_argument('--metrics-path', type=str, default=None,
+                        help='MeasuredBoost: path to fourier_path_analysis.py path_metrics.json. Default: outputs/fourier_path_analysis/path_metrics.json.')
     args = parser.parse_args()
     if 'LOCAL_RANK' not in os.environ:
         os.environ['LOCAL_RANK'] = str(args.local_rank)
@@ -106,7 +190,46 @@ def main():
                                   bell_center=args.bell_center, bell_sigma=args.bell_sigma,
                                   attn_center=args.attn_center, attn_sigma=args.attn_sigma,
                                   ffn_center=args.ffn_center,   ffn_sigma=args.ffn_sigma,
-                                  conv_weight=args.conv_weight)
+                                  conv_weight=args.conv_weight,
+                                  dual_bell_additive=args.dual_bell_additive,
+                                  dual_bell_attn_boost=args.dual_bell_attn_boost,
+                                  dual_bell_ffn_boost=args.dual_bell_ffn_boost,
+                                  attn_boost=args.attn_boost,
+                                  attn_boost_start=args.attn_boost_start,
+                                  attn_boost_peak=args.attn_boost_peak,
+                                  attn_boost_end=args.attn_boost_end,
+                                  ffn_cut=args.ffn_cut,
+                                  ffn_cut_end=args.ffn_cut_end,
+                                  start_layer=args.start_layer,
+                                  end_layer=args.end_layer,
+                                  attn_start_layer=args.attn_start_layer,
+                                  attn_end_layer=args.attn_end_layer,
+                                  ffn_start_layer=args.ffn_start_layer,
+                                  ffn_end_layer=args.ffn_end_layer,
+                                  fusion_additive=args.fusion_additive,
+                                  fusion_apply_to=args.fusion_apply_to,
+                                  attn_scale=args.attn_scale,
+                                  attn_early_boost=args.attn_early_boost,
+                                  attn_early_boost_end=args.attn_early_boost_end,
+                                  ffn_scale=args.ffn_scale,
+                                  ffn_early_cut=args.ffn_early_cut,
+                                  ffn_early_cut_end=args.ffn_early_cut_end,
+                                  attn_region=args.attn_region,
+                                  attn_region_scale=args.attn_region_scale,
+                                  ffn_region=args.ffn_region,
+                                  ffn_region_scale=args.ffn_region_scale,
+                                  global_scale=args.global_scale,
+                                  text_align_additive=args.text_align_additive,
+                                  text_align_boost=args.text_align_boost,
+                                  discriminability_additive=args.discriminability_additive,
+                                  discriminability_boost=args.discriminability_boost,
+                                  spatial_variance_additive=args.spatial_variance_additive,
+                                  spatial_variance_boost=args.spatial_variance_boost,
+                                  lsg_kappa_attn=args.lsg_kappa_attn,
+                                  lsg_kappa_ffn=args.lsg_kappa_ffn,
+                                  measured_k_attn=args.measured_k_attn,
+                                  measured_k_ffn=args.measured_k_ffn,
+                                  metrics_path=args.metrics_path)
         if args.weight_policy == 'ablation':
             assert args.ablation_dir is not None, '--ablation-dir required for ablation policy'
             policy.load_ablation_weights(args.ablation_dir)

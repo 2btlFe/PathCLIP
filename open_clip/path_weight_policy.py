@@ -9,9 +9,11 @@ Usage:
     weights = policy.compute_weights(paths, text_features)
     s = PathWeightPolicy.weighted_sum(paths, weights)
 """
+import json
 import math
 import os
 
+import numpy as np
 import torch
 import torch.nn.functional as F
 
@@ -24,7 +26,7 @@ def _get_path_keys(n_layers=11):
 
 
 class PathWeightPolicy:
-    POLICIES = ['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance']
+    POLICIES = ['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance', 'attn_boost_ffn_cut', 'multi_layer_fusion', 'measured_boost', 'locality_semantic_gap', 'multi_layer_fusion_lsg']
 
     def __init__(self, policy='uniform', n_layers=11, **kwargs):
         assert policy in self.POLICIES, f"Unknown policy: {policy}. Choose from {self.POLICIES}"
@@ -92,6 +94,16 @@ class PathWeightPolicy:
             return self._dual_bell(paths)
         elif self.policy == 'spatial_variance':
             return self._spatial_variance(paths)
+        elif self.policy == 'attn_boost_ffn_cut':
+            return self._attn_boost_ffn_cut(paths)
+        elif self.policy == 'multi_layer_fusion':
+            return self._multi_layer_fusion(paths)
+        elif self.policy == 'measured_boost':
+            return self._measured_boost(paths)
+        elif self.policy == 'locality_semantic_gap':
+            return self._locality_semantic_gap(paths)
+        elif self.policy == 'multi_layer_fusion_lsg':
+            return self._multi_layer_fusion_lsg(paths)
 
     @staticmethod
     def weighted_sum(paths, weights):
@@ -137,6 +149,17 @@ class PathWeightPolicy:
 
         Depth position i/(n-1) is computed over ALL paths so the same positional
         scale is used, but the Gaussian parameters differ by path type.
+
+        dual_bell_additive=True switches to weight = 1.0 + boost * gaussian instead of
+        weight = gaussian outright. Plain (non-additive) dual_bell can push weight
+        near 0 far from the chosen center -- harmless in SC-CLIP's dual-branch design,
+        but in PathCLIP's single weighted-sum branch a near-zero weight deletes that
+        layer's signal outright (confirmed empirically: narrowing sigma to 0.2 collapsed
+        VOC21 to 45.34, see multi_layer_fusion's additive fix for the same failure mode).
+        Additive mode keeps every layer at >=1.0, only adding a bell-shaped boost on
+        top, so attn/ffn can each get their own boost shape without ever zeroing a path.
+          dual_bell_attn_boost : peak additive boost magnitude for attn paths (default 1.0).
+          dual_bell_ffn_boost  : peak additive boost magnitude for ffn paths (default 1.0).
         """
         keys = list(paths.keys())
         n = len(keys)
@@ -145,15 +168,240 @@ class PathWeightPolicy:
         ffn_c  = self.kwargs.get('ffn_center',  0.6)
         ffn_s  = self.kwargs.get('ffn_sigma',   0.3)
         conv_w = self.kwargs.get('conv_weight',  1.0)
+        additive = self.kwargs.get('dual_bell_additive', False)
+        attn_boost = self.kwargs.get('dual_bell_attn_boost', 1.0)
+        ffn_boost  = self.kwargs.get('dual_bell_ffn_boost', 1.0)
         weights = {}
         for i, k in enumerate(keys):
             depth = i / (n - 1)
             if k == 'conv':
                 weights[k] = conv_w
             elif k.endswith('_attn'):
-                weights[k] = math.exp(-((depth - attn_c) ** 2) / (2 * attn_s ** 2))
+                g = math.exp(-((depth - attn_c) ** 2) / (2 * attn_s ** 2))
+                weights[k] = (1.0 + attn_boost * g) if additive else g
             else:  # _ffn
-                weights[k] = math.exp(-((depth - ffn_c) ** 2) / (2 * ffn_s ** 2))
+                g = math.exp(-((depth - ffn_c) ** 2) / (2 * ffn_s ** 2))
+                weights[k] = (1.0 + ffn_boost * g) if additive else g
+        return weights
+
+    def _attn_boost_ffn_cut(self, paths):
+        """Asymmetric depth-shaping motivated by per-path Fourier/locality/text-align
+        analysis (fourier_path_analysis.py): attn paths are the locally-coherent
+        component (best AP at mid-late depth, but small scale at every depth vs ffn),
+        while ffn paths only become text-aligned in the late layers (early ffn is both
+        spatially incoherent and text-misaligned). Rather than a symmetric bell that
+        also suppresses already-good late attn / late ffn, this ramps attn UP over
+        [attn_boost_start, attn_boost_end] (peaking at attn_boost_peak) back down to a
+        baseline of 1.0 (never below), and ramps ffn DOWN near depth 0 back up to a
+        baseline of 1.0 by ffn_cut_end (never above) -- so late attn and late/mid ffn
+        are left untouched at their natural (uniform) weight.
+        """
+        keys = list(paths.keys())
+        n = len(keys)
+
+        attn_boost = self.kwargs.get('attn_boost', 1.4)
+        attn_start = self.kwargs.get('attn_boost_start', 0.0)
+        attn_peak  = self.kwargs.get('attn_boost_peak', 0.3)
+        attn_end   = self.kwargs.get('attn_boost_end', 0.65)
+        ffn_cut    = self.kwargs.get('ffn_cut', 0.5)
+        ffn_cut_end = self.kwargs.get('ffn_cut_end', 0.35)
+        conv_w     = self.kwargs.get('conv_weight', 1.0)
+
+        attn_xp = [attn_start, attn_peak, attn_end, 1.0]
+        attn_fp = [1.0, attn_boost, 1.0, 1.0]
+        ffn_xp  = [0.0, ffn_cut_end, 1.0]
+        ffn_fp  = [ffn_cut, 1.0, 1.0]
+
+        weights = {}
+        for i, k in enumerate(keys):
+            depth = i / (n - 1)
+            if k == 'conv':
+                weights[k] = conv_w
+            elif k.endswith('_attn'):
+                weights[k] = float(np.interp(depth, attn_xp, attn_fp))
+            else:  # _ffn
+                weights[k] = float(np.interp(depth, ffn_xp, ffn_fp))
+        return weights
+
+    def _multi_layer_fusion(self, paths):
+        """SC-CLIP-style multi-layer feature fusion, expressed as telescoping weights
+        over path deltas (mirrors SC-CLIP's exact_uniform: model.py:371-383, which
+        re-derives add_uniform's sum(feats_list[ms:me]) from attn/ffn deltas).
+
+        SC-CLIP sums the cumulative hidden state x_i (not the delta) for every
+        block i in range(start_layer, end_layer) -- start inclusive, end EXCLUSIVE,
+        i.e. python range semantics: fused = sum_{i=ms}^{me-1} x_i, where
+        x_i = conv + sum_{j<=i} (attn_j + ffn_j). Expanding this sum, conv and any
+        delta at layer j <= ms get the full window length (me - ms) as coefficient
+        (they appear in every term), a delta at ms < j < me gets coefficient
+        (me - j) (a linear ramp down to 1 at j == me-1), and a delta at j >= me is
+        dropped entirely (weight 0).
+
+        SC-CLIP feeds this as a SEPARATE branch added on top of a full-depth main
+        branch (x = x + re_feats), so layers outside [ms, me) are never actually
+        deleted -- they're still present via the main branch. PathCLIP has only a
+        single weighted-sum branch, so a literal weight=0 outside the window
+        deletes that signal entirely. Set additive=True to instead use
+        weight = 1.0 (uniform baseline, nothing dropped) + telescoped coefficient,
+        which reproduces SC-CLIP's "boost the [ms,me) window on top of everything"
+        behaviour without ever zeroing out a layer.
+
+        Extra knobs (all default to no-ops, reproducing the plain additive fusion):
+          fusion_apply_to    : 'both'|'attn'|'ffn'|'none' -- which path TYPE gets the
+                               telescoped window boost (the other type, or everything
+                               when 'none', stays at its uniform baseline).
+          attn_start_layer,
+          attn_end_layer     : override [start_layer, end_layer) for attn paths only.
+                               Falls back to start_layer/end_layer when unset, so attn
+                               and ffn can be boosted over different depth windows
+                               (e.g. attn windowed mid-depth, ffn windowed late) instead
+                               of sharing one window.
+          ffn_start_layer,
+          ffn_end_layer      : same override, for ffn paths only.
+          attn_scale         : global multiplier applied to every attn weight.
+          attn_early_boost   : multiplier applied to attn at depth 0, ramping back to
+                               1.0 by attn_early_boost_end (use >1.0 to boost early
+                               attn paths specifically, on top of the fusion window).
+          attn_early_boost_end : depth (0-1) where the attn_early_boost ramp recovers.
+          ffn_scale          : global multiplier applied to every ffn weight.
+          ffn_early_cut      : multiplier applied to ffn at depth 0, ramping back to
+                               1.0 by ffn_early_cut_end (mirrors attn_boost_ffn_cut's
+                               early-ffn suppression, layered on top of fusion).
+          ffn_early_cut_end  : depth (0-1) where the ffn_early_cut ramp recovers.
+          attn_region, attn_region_scale : multiply ONLY attn paths whose layer index
+                               falls in 'early'|'mid'|'late' (n_layers split into three
+                               roughly-equal thirds) by attn_region_scale. Lets a single
+                               depth band be nudged instead of scaling all attn paths
+                               uniformly (attn_scale).
+          ffn_region, ffn_region_scale   : same, for ffn paths only.
+          global_scale       : final multiplier applied to every weight.
+        """
+        def _region_bounds(n_layers):
+            third = n_layers / 3.0
+            early_hi = int(round(third)) - 1
+            mid_hi = int(round(2 * third)) - 1
+            return {'early': (0, early_hi), 'mid': (early_hi + 1, mid_hi), 'late': (mid_hi + 1, n_layers - 1),
+                    'midlate': (early_hi + 1, n_layers - 1)}
+
+        ms_default = self.kwargs.get('start_layer', 3)
+        me_default = self.kwargs.get('end_layer', 10)
+        ms_attn = self.kwargs.get('attn_start_layer')
+        ms_attn = ms_default if ms_attn is None else ms_attn
+        me_attn = self.kwargs.get('attn_end_layer')
+        me_attn = me_default if me_attn is None else me_attn
+        ms_ffn = self.kwargs.get('ffn_start_layer')
+        ms_ffn = ms_default if ms_ffn is None else ms_ffn
+        me_ffn = self.kwargs.get('ffn_end_layer')
+        me_ffn = me_default if me_ffn is None else me_ffn
+
+        additive = self.kwargs.get('fusion_additive', False)
+        apply_to = self.kwargs.get('fusion_apply_to', 'both')
+        attn_scale = self.kwargs.get('attn_scale', 1.0)
+        attn_early_boost = self.kwargs.get('attn_early_boost', 1.0)
+        attn_early_boost_end = self.kwargs.get('attn_early_boost_end', 0.35)
+        ffn_scale = self.kwargs.get('ffn_scale', 1.0)
+        ffn_early_cut = self.kwargs.get('ffn_early_cut', 1.0)
+        ffn_early_cut_end = self.kwargs.get('ffn_early_cut_end', 0.35)
+        attn_region = self.kwargs.get('attn_region')
+        attn_region_scale = self.kwargs.get('attn_region_scale', 1.0)
+        ffn_region = self.kwargs.get('ffn_region')
+        ffn_region_scale = self.kwargs.get('ffn_region_scale', 1.0)
+        global_scale = self.kwargs.get('global_scale', 1.0)
+
+        region_bounds = _region_bounds(self.n_layers)
+        keys = list(paths.keys())
+        n = len(keys)
+        window_attn = me_attn - ms_attn
+        window_ffn = me_ffn - ms_ffn
+        base = 1.0 if additive else 0.0
+        weights = {}
+        for i, k in enumerate(keys):
+            if k == 'conv':
+                c_sum, c_count = 0.0, 0
+                if apply_to in ('both', 'attn'):
+                    c_sum += window_attn; c_count += 1
+                if apply_to in ('both', 'ffn'):
+                    c_sum += window_ffn; c_count += 1
+                w = base + (c_sum / c_count if c_count else 0.0)
+            else:
+                j = int(k.split('_')[1])
+                is_attn = k.endswith('_attn')
+                ms, me, window = (ms_attn, me_attn, window_attn) if is_attn else (ms_ffn, me_ffn, window_ffn)
+                if j <= ms:
+                    c_j = window
+                elif j < me:
+                    c_j = me - j
+                else:
+                    c_j = 0
+                use_boost = (apply_to == 'both') or (apply_to == 'attn' and is_attn) or (apply_to == 'ffn' and not is_attn)
+                w = base + (c_j if use_boost else 0)
+                depth = i / (n - 1)
+                if is_attn:
+                    w *= attn_scale
+                    if depth < attn_early_boost_end:
+                        ramp = attn_early_boost + (1.0 - attn_early_boost) * (depth / attn_early_boost_end)
+                        w *= ramp
+                else:
+                    w *= ffn_scale
+                    if depth < ffn_early_cut_end:
+                        ramp = ffn_early_cut + (1.0 - ffn_early_cut) * (depth / ffn_early_cut_end)
+                        w *= ramp
+                if is_attn and attn_region is not None:
+                    lo, hi = region_bounds[attn_region]
+                    if lo <= j <= hi:
+                        w *= attn_region_scale
+                if (not is_attn) and ffn_region is not None:
+                    lo, hi = region_bounds[ffn_region]
+                    if lo <= j <= hi:
+                        w *= ffn_region_scale
+            weights[k] = float(w) * global_scale
+        return weights
+
+    def _measured_boost(self, paths):
+        """Boost each path in proportion to its OWN measured per-path metric from
+        fourier_path_analysis.py's path_metrics.json (real numbers, not a guessed
+        curve shape):
+          attn paths -> boosted by their measured locality_ap (self-similarity vs
+                        GT same-class AP). attn's locality is decent everywhere and
+                        clearly better mid-to-late, so this naturally peaks there.
+          ffn  paths -> boosted by their measured text_align (MaskCLIP zero-shot
+                        pixel acc). ffn's text-alignment is heavily concentrated in
+                        the last 2-3 layers (e.g. Layer_10_ffn=0.53 vs Layer_0_ffn
+                        =0.04), so this naturally produces a sharp late-ffn boost
+                        instead of a hand-tuned bell.
+        Both metrics are min-max normalised to [0, 1] within their own path type,
+        then weight = 1.0 + k * normalized_metric -- additive on top of uniform, so
+        nothing is ever pushed below the baseline (the same lesson learned from
+        multi_layer_fusion: cutting weak paths showed ~0 effect, only boosting
+        strong paths moved mIoU).
+        """
+        metrics_path = self.kwargs.get('metrics_path') or os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), '..',
+            'outputs', 'fourier_path_analysis', 'path_metrics.json')
+        with open(metrics_path) as f:
+            m = json.load(f)
+        mkeys = m['path_keys']
+        loc = dict(zip(mkeys, m['locality_ap']))
+        txt = dict(zip(mkeys, m['text_align']))
+
+        k_attn = self.kwargs.get('measured_k_attn', 1.0)
+        k_ffn  = self.kwargs.get('measured_k_ffn', 1.0)
+
+        attn_vals = np.array([loc[k] for k in mkeys if k.endswith('_attn')])
+        ffn_vals  = np.array([txt[k] for k in mkeys if k.endswith('_ffn')])
+        a_lo, a_hi = attn_vals.min(), attn_vals.max()
+        f_lo, f_hi = ffn_vals.min(), ffn_vals.max()
+
+        weights = {}
+        for k in paths:
+            if k == 'conv':
+                weights[k] = 1.0
+            elif k.endswith('_attn'):
+                norm = (loc[k] - a_lo) / (a_hi - a_lo + 1e-8)
+                weights[k] = 1.0 + k_attn * norm
+            else:
+                norm = (txt[k] - f_lo) / (f_hi - f_lo + 1e-8)
+                weights[k] = 1.0 + k_ffn * norm
         return weights
 
     def _ablation(self, paths):
@@ -163,9 +411,20 @@ class PathWeightPolicy:
         return {k: self._ablation_weights.get(k, 1.0) for k in paths}
 
     def _text_align(self, paths, text_features):
-        """Per-image: max cosine similarity between pooled path delta and text."""
+        """Per-image: max cosine similarity between pooled path delta and text.
+
+        text_align_additive=True switches to weight = 1.0 + boost * sim instead of
+        weight = sim outright. Plain mode sets weight directly to a cosine similarity
+        (typically << 1), which shrinks every path non-uniformly and can collapse the
+        single weighted-sum branch (confirmed empirically: VOC21 16.43 / Cityscapes 15.58).
+        Additive mode keeps every path at >=1.0, only adding a similarity-proportional
+        boost on top, mirroring multi_layer_fusion's additive fix for the same failure mode.
+          text_align_boost : peak additive boost magnitude (additive mode only). Default 1.0.
+        """
         if text_features is None:
             return {k: 1.0 for k in paths}
+        additive = self.kwargs.get('text_align_additive', False)
+        boost = self.kwargs.get('text_align_boost', 1.0)
         t = F.normalize(text_features.float(), dim=-1)   # (Q, D_embed)
         embed_dim = t.shape[-1]
         weights = {}
@@ -175,13 +434,24 @@ class PathWeightPolicy:
                 pooled = self.proj_fn(pooled)             # (B, D_embed)
             pooled = F.normalize(pooled, dim=-1)
             sim = (pooled @ t.T).max(dim=-1).values       # (B,)
-            weights[k] = max(sim.mean().item(), 0.0)
+            raw = max(sim.mean().item(), 0.0)
+            weights[k] = (1.0 + boost * raw) if additive else raw
         return weights
 
     def _discriminability(self, paths, text_features):
-        """Per-patch: gap between max-class and mean-class cosine similarity."""
+        """Per-patch: gap between max-class and mean-class cosine similarity.
+
+        discriminability_additive=True switches to weight = 1.0 + boost * gap instead
+        of weight = gap outright (gap floored at 0 → many patches got weight ~0 outright,
+        deleting that path's signal for those patches in PathCLIP's single weighted-sum
+        branch; confirmed empirically: VOC21 45.48 / Cityscapes 37.33, both below uniform).
+        Additive mode keeps every patch at >=1.0, only adding a gap-proportional boost.
+          discriminability_boost : peak additive boost magnitude (additive mode only). Default 1.0.
+        """
         if text_features is None:
             return {k: 1.0 for k in paths}
+        additive = self.kwargs.get('discriminability_additive', False)
+        boost = self.kwargs.get('discriminability_boost', 1.0)
         t = F.normalize(text_features.float(), dim=-1)   # (Q, D_embed)
         embed_dim = t.shape[-1]
         weights = {}
@@ -191,8 +461,8 @@ class PathWeightPolicy:
                 d = self.proj_fn(d)                       # (B, N, D_embed)
             d = F.normalize(d, dim=-1)
             sim = torch.einsum('bnd,qd->bnq', d, t)      # (B, N, Q)
-            gap = sim.max(dim=-1).values - sim.mean(dim=-1)  # (B, N)
-            weights[k] = gap.clamp(min=0.0)
+            gap = (sim.max(dim=-1).values - sim.mean(dim=-1)).clamp(min=0.0)  # (B, N)
+            weights[k] = (1.0 + boost * gap) if additive else gap
         return weights
 
     def _spatial_variance(self, paths):
@@ -200,12 +470,23 @@ class PathWeightPolicy:
 
         w_i^type = sqrt( Var_patch(δ_i^type) ), normalised so mean weight = 1.
 
-        Automatically suppresses:
+        Highlights:
           - early paths  (low spatial variance → spatially uniform)
           - attn vs FFN when attention is degenerate  (low attn variance)
         sqrt dampens the extreme dynamic range (e.g. EVA02 Layer_10_ffn ≫ early).
+
+        spatial_variance_additive=True switches to weight = 1.0 + boost *
+        max(stack - 1, 0) instead of weight = stack outright. Plain mode only
+        normalises the MEAN to 1 across paths, so below-average paths can still sit
+        near 0 and get deleted outright in PathCLIP's single weighted-sum branch
+        (confirmed empirically: VOC21 58.60 / Cityscapes 36.46, both below uniform).
+        Additive mode floors every path at 1.0 and only boosts above-average paths,
+        instead of also suppressing below-average ones.
+          spatial_variance_boost : peak additive boost magnitude (additive mode only). Default 1.0.
         """
         keys = list(paths.keys())
+        additive = self.kwargs.get('spatial_variance_additive', False)
+        boost = self.kwargs.get('spatial_variance_boost', 1.0)
         # Raw spatial variance: (B,) per path
         raw = []
         for k in keys:
@@ -217,6 +498,9 @@ class PathWeightPolicy:
         stack = stack.sqrt()                           # dampen extreme ratios
         # Normalise per image: mean weight across paths = 1
         stack = stack / (stack.mean(dim=0, keepdim=True) + 1e-8)
+
+        if additive:
+            stack = 1.0 + boost * (stack - 1.0).clamp(min=0.0)
 
         return {k: stack[i] for i, k in enumerate(keys)}
 
@@ -250,4 +534,93 @@ class PathWeightPolicy:
             else:                      # early paths
                 w = torch.ones(B, N, device=ref.device)
             weights[k] = w
+        return weights
+
+    def _locality_semantic_gap(self, paths):
+        """Per-patch boost where attn's locality signal and ffn's semantic signal disagree.
+
+        attn paths encode spatial locality (nearby/similar patches under attn = a
+        locally coherent region); ffn paths encode semantic differentiation. For each
+        patch, self-similarity under the layer-averaged attn delta measures how
+        "locally redundant" it is; self-similarity under the layer-averaged ffn delta
+        measures how "semantically redundant" it is. A large gap between the two means
+        the patch is locality-coherent but semantically distinct (or vice versa) --
+        exactly the boundary/small-object case path ensembling should reinforce harder.
+
+        avg_attn = mean over all *_attn paths;  avg_ffn = mean over all *_ffn paths.
+        selfsim_type[n] = mean cosine similarity of patch n to every OTHER patch m,
+        computed separately for avg_attn and avg_ffn.
+        gap[n] = |selfsim_attn[n] - selfsim_ffn[n]|  (B, N), in [0, 2].
+
+        At every patch, ALL attn paths get boosted by kappa_attn * gap (reinforcing
+        locality where the two signals disagree) and ALL ffn paths get boosted by
+        kappa_ffn * gap (reinforcing semantics) -- weight = 1.0 + kappa * gap, so no
+        path ever drops below the uniform baseline. conv stays at 1.0.
+          lsg_kappa_attn : peak per-patch boost magnitude for attn paths. Default 1.0.
+          lsg_kappa_ffn  : peak per-patch boost magnitude for ffn paths. Default 1.0.
+        """
+        kappa_attn = self.kwargs.get('lsg_kappa_attn', 1.0)
+        kappa_ffn = self.kwargs.get('lsg_kappa_ffn', 1.0)
+        gap = self._selfsim_gap(paths)  # (B, N)
+
+        weights = {}
+        for k in paths:
+            if k.endswith('_attn'):
+                weights[k] = 1.0 + kappa_attn * gap
+            elif k.endswith('_ffn'):
+                weights[k] = 1.0 + kappa_ffn * gap
+            else:
+                weights[k] = 1.0
+        return weights
+
+    def _selfsim_gap(self, paths):
+        """Per-patch |selfsim_attn - selfsim_ffn|, shared by locality_semantic_gap
+        and multi_layer_fusion_lsg. See _locality_semantic_gap for the derivation."""
+        attn_keys = [k for k in paths if k.endswith('_attn')]
+        ffn_keys = [k for k in paths if k.endswith('_ffn')]
+
+        def _selfsim(keys):
+            avg = torch.stack([paths[k].float() for k in keys], dim=0).mean(dim=0)  # (B, N, C)
+            avg = F.normalize(avg, dim=-1)
+            sim_mat = torch.bmm(avg, avg.transpose(1, 2))   # (B, N, N), diag == 1
+            N = sim_mat.shape[-1]
+            return (sim_mat.sum(dim=-1) - 1.0) / max(N - 1, 1)  # (B, N), self excluded
+
+        selfsim_attn = _selfsim(attn_keys)
+        selfsim_ffn = _selfsim(ffn_keys)
+        return (selfsim_attn - selfsim_ffn).abs()
+
+    def _multi_layer_fusion_lsg(self, paths):
+        """multi_layer_fusion's depth shape as the floor, with the per-patch
+        locality/semantic self-sim gap (see _locality_semantic_gap) layered on top
+        instead of a flat 1.0 floor.
+
+        weight[k] = depth_weight[k] + kappa_type * gap[patch]
+
+        depth_weight[k] comes from _multi_layer_fusion using the SAME start_layer/
+        end_layer/fusion_additive/... knobs (defaults reproduce window_late: 6, 11,
+        additive=True), so the proven per-layer shape is preserved exactly for
+        low-gap patches. Patches where attn's locality signal and ffn's semantic
+        signal disagree get an extra boost on top of that depth floor -- testing
+        whether the per-patch content-adaptive signal helps once it's stacked on the
+        depth shape that's actually been shown to carry the real signal, rather than
+        on a flat uniform floor (locality_semantic_gap alone landed at 61.11/38.03,
+        barely above the uniform baseline -- this checks whether the same boost adds
+        anything once window_late's shape is already doing the heavy lifting).
+          lsg_kappa_attn, lsg_kappa_ffn : same knobs as locality_semantic_gap.
+        """
+        depth_weights = self._multi_layer_fusion(paths)
+        kappa_attn = self.kwargs.get('lsg_kappa_attn', 1.0)
+        kappa_ffn = self.kwargs.get('lsg_kappa_ffn', 1.0)
+        gap = self._selfsim_gap(paths)  # (B, N)
+
+        weights = {}
+        for k in paths:
+            base = depth_weights[k]
+            if k.endswith('_attn'):
+                weights[k] = base + kappa_attn * gap
+            elif k.endswith('_ffn'):
+                weights[k] = base + kappa_ffn * gap
+            else:
+                weights[k] = base
         return weights

@@ -504,7 +504,7 @@ class VisionTransformer(nn.Module):
 
         return pooled, tokens
 
-    def forward(self, x: torch.Tensor, ex_feats: Optional[torch.Tensor] = None, beta=1.2, gamma=3.0):
+    def forward(self, x: torch.Tensor, ex_feats: Optional[torch.Tensor] = None, beta=1.2, gamma=3.0, clip_type='ProxyCLIP'):
         B, nc, w, h = x.shape
         x = self.conv1(x)  # shape = [*, width, grid, grid]
         x = x.reshape(x.shape[0], x.shape[1], -1)  # shape = [*, width, grid ** 2]
@@ -547,11 +547,11 @@ class VisionTransformer(nn.Module):
             s = sum(active_vals) if active_vals else torch.zeros_like(x)
 
         for blk in self.transformer.resblocks[-1:]:
-            if ex_feats is not None:
-                x = self.custom_attn(blk.attn, blk.ln_1(s), ex_feats=ex_feats, beta=beta, gamma=gamma, token_size=token_size)
-            else:
+            if clip_type == 'vanilla':
                 x = blk(s)
                 x = x[1:]
+            else:
+                x = self.custom_attn(blk.attn, blk.ln_1(s), clip_type=clip_type, ex_feats=ex_feats, beta=beta, gamma=gamma, token_size=token_size)
 
         x = x.permute(1, 0, 2)  # LND -> NLD
 
@@ -580,29 +580,63 @@ class VisionTransformer(nn.Module):
         patch_pos_embed = patch_pos_embed.permute(0, 2, 3, 1).view(1, -1, dim)
         return torch.cat((class_pos_embed.unsqueeze(0), patch_pos_embed), dim=1)
 
-    def custom_attn(self, attn_layer, x, ex_feats=None, beta=1.2, gamma=3.0, token_size=(16, 16)):
+    def custom_attn(self, attn_layer, x, clip_type='ProxyCLIP', ex_feats=None, beta=1.2, gamma=3.0, token_size=(16, 16)):
+        """Last-layer dense attention, swappable across training-free CLIP variants.
 
+        clip_type:
+          'ProxyCLIP'  - attn mask = self-similarity of an external dense feature map
+                         (ex_feats), value resampled (bilinear) onto ex_feats' grid.
+          'ClearCLIP'  - attn = softmax(q @ q^T * scale)   (query-query self-correlation)
+          'SCLIP'      - attn = softmax((q @ q^T + k @ k^T) * scale)
+          'MaskCLIP'   - attn = identity (each patch only attends to itself)
+        ClearCLIP/SCLIP/MaskCLIP operate purely on this layer's own q/k/v (no ex_feats,
+        no resampling) over the patch tokens (CLS token dropped, matching ProxyCLIP's
+        patch-only output).
+        """
         num_heads = attn_layer.num_heads
         _, bsz, embed_dim = x.size()
         head_dim = embed_dim // num_heads
+        scale = head_dim ** -0.5
 
         q, k, v = F.linear(x, attn_layer.in_proj_weight, attn_layer.in_proj_bias).chunk(3, dim=-1)
+        q = q.contiguous().view(-1, bsz * num_heads, head_dim).transpose(0, 1)
+        k = k.contiguous().view(-1, bsz * num_heads, head_dim).transpose(0, 1)
         v = v.contiguous().view(-1, bsz * num_heads, head_dim).transpose(0, 1)
 
-        B, C, H, W = ex_feats.shape
-        q_k = F.normalize(ex_feats.flatten(2, 3), dim=1)
-        similarity = torch.einsum("b c m, b c n -> b m n", q_k, q_k)
+        if clip_type == 'ProxyCLIP':
+            if ex_feats is None:
+                raise ValueError("clip_type='ProxyCLIP' requires ex_feats")
+            B, C, H, W = ex_feats.shape
+            q_k = F.normalize(ex_feats.flatten(2, 3), dim=1)
+            similarity = torch.einsum("b c m, b c n -> b m n", q_k, q_k)
 
-        similarity = (similarity - torch.mean(similarity) * beta) * gamma
-        similarity[similarity < 0.0] = float('-inf')
+            similarity = (similarity - torch.mean(similarity) * beta) * gamma
+            similarity[similarity < 0.0] = float('-inf')
 
-        mask = similarity.to(q.dtype).unsqueeze(1).repeat(1, num_heads, 1, 1)
-        mask = mask.reshape(bsz * num_heads, mask.shape[2], mask.shape[3])
-        attn_weights = F.softmax(mask, dim=-1)
+            mask = similarity.to(q.dtype).unsqueeze(1).repeat(1, num_heads, 1, 1)
+            mask = mask.reshape(bsz * num_heads, mask.shape[2], mask.shape[3])
+            attn_weights = F.softmax(mask, dim=-1)
 
-        v = v[:, 1:, :].reshape(bsz*num_heads, token_size[0], token_size[1], head_dim).permute(0, 3, 1, 2)
-        v = F.interpolate(v, size=(H, W), mode='bilinear', align_corners=False)
-        v = v.permute(0, 2, 3, 1).reshape(bsz*num_heads, H*W, head_dim)
+            v = v[:, 1:, :].reshape(bsz*num_heads, token_size[0], token_size[1], head_dim).permute(0, 3, 1, 2)
+            v = F.interpolate(v, size=(H, W), mode='bilinear', align_corners=False)
+            v = v.permute(0, 2, 3, 1).reshape(bsz*num_heads, H*W, head_dim)
+        else:
+            q_p, k_p, v_p = q[:, 1:, :], k[:, 1:, :], v[:, 1:, :]
+
+            if clip_type == 'ClearCLIP':
+                attn_scores = torch.bmm(q_p, q_p.transpose(1, 2)) * scale
+            elif clip_type == 'SCLIP':
+                attn_scores = (torch.bmm(q_p, q_p.transpose(1, 2)) + torch.bmm(k_p, k_p.transpose(1, 2))) * scale
+            elif clip_type == 'MaskCLIP':
+                L = q_p.shape[1]
+                attn_scores = torch.full((L, L), float('-inf'), dtype=q_p.dtype, device=q_p.device)
+                attn_scores.fill_diagonal_(0)
+                attn_scores = attn_scores.unsqueeze(0).expand(bsz * num_heads, -1, -1)
+            else:
+                raise ValueError(f"Unknown clip_type: {clip_type}")
+
+            attn_weights = F.softmax(attn_scores, dim=-1)
+            v = v_p
 
         attn_output = torch.bmm(attn_weights, v)
         attn_output = attn_output.transpose(0, 1).contiguous().view(-1, bsz, embed_dim)

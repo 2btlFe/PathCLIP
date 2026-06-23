@@ -1,63 +1,26 @@
-#!/usr/bin/env bash
-# Dual-bell sweep: separate Gaussian curves for attn and ffn paths
-# Usage: GPU=0 bash scripts/run_dual_bell_sweep.sh
-#        GPU=1 bash scripts/run_dual_bell_sweep.sh
+#!/bin/bash
+set -e
+cd "$(dirname "$0")/.."
 
-set -euo pipefail
+declare -A VARIANTS
+VARIANTS[sharp_separated]="--attn-center 0.4 --attn-sigma 0.25 --ffn-center 0.75 --ffn-sigma 0.25"
+VARIANTS[wide]="--attn-center 0.5 --attn-sigma 0.4 --ffn-center 0.7 --ffn-sigma 0.35"
+VARIANTS[very_separated]="--attn-center 0.3 --attn-sigma 0.3 --ffn-center 0.9 --ffn-sigma 0.3"
+VARIANTS[narrow_default]="--attn-center 0.5 --attn-sigma 0.2 --ffn-center 0.6 --ffn-sigma 0.2"
+VARIANTS[shift_later]="--attn-center 0.55 --attn-sigma 0.3 --ffn-center 0.85 --ffn-sigma 0.3"
+VARIANTS[shift_earlier_attn]="--attn-center 0.35 --attn-sigma 0.3 --ffn-center 0.6 --ffn-sigma 0.3"
 
-GPU=${GPU:-0}
-BASE_DIR="policy_results_dual_bell"
-
-# Variants: "attn_center attn_sigma ffn_center ffn_sigma conv_weight"
-# Rationale:
-#   - attn peaks EARLIER (late attn degrades in CLIP)
-#   - ffn peaks LATER   (FFN stays informative / higher spatial variance)
-#   - conv_weight=0.5   (conv is noisy; slightly suppress)
-VARIANTS=(
-  # tag                              ac   as   fc   fs   cw
-  "ac0.4_as0.3_fc0.6_fs0.3_cw1.0   0.4  0.3  0.6  0.3  1.0"
-  "ac0.4_as0.3_fc0.6_fs0.4_cw1.0   0.4  0.3  0.6  0.4  1.0"
-  "ac0.4_as0.2_fc0.6_fs0.3_cw1.0   0.4  0.2  0.6  0.3  1.0"
-  "ac0.5_as0.3_fc0.6_fs0.3_cw1.0   0.5  0.3  0.6  0.3  1.0"
-  "ac0.5_as0.3_fc0.7_fs0.3_cw1.0   0.5  0.3  0.7  0.3  1.0"
-  "ac0.4_as0.3_fc0.7_fs0.3_cw1.0   0.4  0.3  0.7  0.3  1.0"
-  "ac0.5_as0.2_fc0.6_fs0.3_cw0.5   0.5  0.2  0.6  0.3  0.5"
-  "ac0.4_as0.3_fc0.6_fs0.3_cw0.5   0.4  0.3  0.6  0.3  0.5"
-  "ac0.5_as0.3_fc0.6_fs0.3_cw0.5   0.5  0.3  0.6  0.3  0.5"
-  "ac0.5_as0.3_fc0.7_fs0.3_cw0.5   0.5  0.3  0.7  0.3  0.5"
-)
-
-if [ "$GPU" = "0" ]; then
-  DATASETS=("voc21:cfg_voc21.py" "voc20:cfg_voc20.py" "context59:cfg_context59.py" "context60:cfg_context60.py")
-else
-  DATASETS=("ade20k:cfg_ade20k.py" "coco_stuff164k:cfg_coco_stuff164k.py" "coco_object:cfg_coco_object.py")
-fi
-
-for ds_cfg in "${DATASETS[@]}"; do
-  DS="${ds_cfg%%:*}"
-  CFG="${ds_cfg##*:}"
-  for row in "${VARIANTS[@]}"; do
-    TAG=$(echo $row | awk '{print $1}')
-    AC=$(echo $row  | awk '{print $2}')
-    AS=$(echo $row  | awk '{print $3}')
-    FC=$(echo $row  | awk '{print $4}')
-    FS=$(echo $row  | awk '{print $5}')
-    CW=$(echo $row  | awk '{print $6}')
-
-    OUT="${BASE_DIR}/openai/${DS}/${TAG}"
-    mkdir -p "$OUT"
-    if [ -f "${OUT}/results.txt" ]; then
-      echo "SKIP  $DS/$TAG"
-      continue
-    fi
-    echo "RUN   $DS/$TAG  [GPU $GPU]"
-    CUDA_VISIBLE_DEVICES=$GPU python eval.py \
-      --config    "configs/${CFG}" \
-      --weight-policy dual_bell \
-      --attn-center "$AC" --attn-sigma "$AS" \
-      --ffn-center  "$FC" --ffn-sigma  "$FS" \
-      --conv-weight "$CW" \
-      --work-dir    "$OUT"
-    echo "DONE  $DS/$TAG"
-  done
+for name in "${!VARIANTS[@]}"; do
+  args="${VARIANTS[$name]}"
+  mkdir -p policy_results/openai/voc21/dual_bell_${name} policy_results/openai/cityscapes/dual_bell_${name}
+  echo "=== launching $name ==="
+  python3 eval.py --config ./configs/cfg_voc21.py --work-dir ./policy_results/openai/voc21/dual_bell_${name} \
+    --weight-policy dual_bell $args > /tmp/voc21_dual_bell_${name}.log 2>&1 &
+  pid1=$!
+  CUDA_VISIBLE_DEVICES=1 python3 eval.py --config ./configs/cfg_city_scapes.py --work-dir ./policy_results/openai/cityscapes/dual_bell_${name} \
+    --weight-policy dual_bell $args > /tmp/cityscapes_dual_bell_${name}.log 2>&1 &
+  pid2=$!
+  wait $pid1 $pid2
+  echo "=== done $name ==="
 done
+echo "ALL DONE"
