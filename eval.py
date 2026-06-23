@@ -33,7 +33,7 @@ def parse_args():
     parser.add_argument('--attn-type', type=str, default=None, choices=['proxyclip', 'csa', 'plain'],
                         help='Attention type: proxyclip (VFM-guided), csa (Q·Qᵀ+K·Kᵀ), or plain (standard forward, spatial tokens).')
     parser.add_argument('--weight-policy', type=str, default=None,
-                        choices=['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance'],
+                        choices=['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance', 'naive_layer_sum'],
                         help='Path weighting policy.')
     parser.add_argument('--ablation-dir', type=str, default=None,
                         help='Ablation results dir for --weight-policy ablation.')
@@ -52,6 +52,11 @@ def parse_args():
                         help='DualBell: ffn Gaussian sigma. Default 0.3.')
     parser.add_argument('--conv-weight', type=float, default=1.0,
                         help='DualBell: scalar weight for conv path. Default 1.0.')
+    # naive_layer_sum args
+    parser.add_argument('--layer-sum-start', type=int, default=4,
+                        help='NaiveLayerSum: first layer index added on top of the last feature. Default 4.')
+    parser.add_argument('--layer-sum-end', type=int, default=10,
+                        help='NaiveLayerSum: last layer index added on top of the last feature. Default 10.')
     args = parser.parse_args()
     if 'LOCAL_RANK' not in os.environ:
         os.environ['LOCAL_RANK'] = str(args.local_rank)
@@ -106,7 +111,9 @@ def main():
                                   bell_center=args.bell_center, bell_sigma=args.bell_sigma,
                                   attn_center=args.attn_center, attn_sigma=args.attn_sigma,
                                   ffn_center=args.ffn_center,   ffn_sigma=args.ffn_sigma,
-                                  conv_weight=args.conv_weight)
+                                  conv_weight=args.conv_weight,
+                                  layer_sum_start=args.layer_sum_start,
+                                  layer_sum_end=args.layer_sum_end)
         if args.weight_policy == 'ablation':
             assert args.ablation_dir is not None, '--ablation-dir required for ablation policy'
             policy.load_ablation_weights(args.ablation_dir)

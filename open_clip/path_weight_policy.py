@@ -24,7 +24,7 @@ def _get_path_keys(n_layers=11):
 
 
 class PathWeightPolicy:
-    POLICIES = ['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance']
+    POLICIES = ['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance', 'naive_layer_sum']
 
     def __init__(self, policy='uniform', n_layers=11, **kwargs):
         assert policy in self.POLICIES, f"Unknown policy: {policy}. Choose from {self.POLICIES}"
@@ -92,6 +92,8 @@ class PathWeightPolicy:
             return self._dual_bell(paths)
         elif self.policy == 'spatial_variance':
             return self._spatial_variance(paths)
+        elif self.policy == 'naive_layer_sum':
+            return self._naive_layer_sum(paths)
 
     @staticmethod
     def weighted_sum(paths, weights):
@@ -219,6 +221,41 @@ class PathWeightPolicy:
         stack = stack / (stack.mean(dim=0, keepdim=True) + 1e-8)
 
         return {k: stack[i] for i, k in enumerate(keys)}
+
+    def _naive_layer_sum(self, paths):
+        """Naive multi-layer FEATURE ensemble (not path decomposition).
+
+        Mimics: combined = x_last + sum_{i=start}^{end} x_i
+        where x_i is the cumulative residual-stream hidden state after layer i
+        (i.e. the literal layer feature, NOT the incremental attn/ffn delta).
+
+        Since x_i = conv + sum_{j<=i} (attn_j + ffn_j), this naive feature-sum
+        reduces to a closed-form per-layer path weight (attn_j and ffn_j always
+        share the same weight, since raw features don't distinguish sub-paths):
+            w_conv = 1 + (end - start + 1)
+            w_j    = 1 + c_j,   c_j = #{i in [start, end] : i >= j}
+        This weighting is depth-ANTI-monotonic by construction: early layers
+        (j <= start) are counted (end-start+1) extra times, late layers decay
+        to 1. It's the "naive ProxyCLIP" baseline this project's fine-grained
+        path weighting (bell / dual_bell) is meant to beat.
+        """
+        keys = list(paths.keys())
+        n_layers = self.n_layers
+        start = int(self.kwargs.get('layer_sum_start', 4))
+        end   = int(self.kwargs.get('layer_sum_end', n_layers - 1))
+
+        weights = {'conv': 1.0 + (end - start + 1)}
+        for j in range(n_layers):
+            if j <= start:
+                c_j = end - start + 1
+            elif j <= end:
+                c_j = end - j + 1
+            else:
+                c_j = 0
+            w = 1.0 + c_j
+            weights[f'Layer_{j}_attn'] = w
+            weights[f'Layer_{j}_ffn']  = w
+        return {k: weights.get(k, 1.0) for k in keys}
 
     def _scale_adaptive(self, paths):
         """Per-patch scale-adaptive: cluster size from a middle reference path.
