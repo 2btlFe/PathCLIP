@@ -29,7 +29,7 @@ import ipdb
 class ProxyCLIPSegmentation(BaseSegmentor):
     def __init__(self, clip_type, model_type, vfm_model, name_path, checkpoint=None, device=torch.device('cuda'),
                  prob_thd=0.0, logit_scale=40, beta=1.2, gamma=3.0, slide_stride=112, slide_crop=336,
-                 active_paths=None, attn_type='proxyclip'):
+                 active_paths=None, attn_type='proxyclip', area_thd=None):
 
         data_preprocessor = SegDataPreProcessor(
             mean=[122.771, 116.746, 104.094],
@@ -49,9 +49,10 @@ class ProxyCLIPSegmentation(BaseSegmentor):
             self.clip.visual.active_paths = active_paths
         self.clip.visual.attn_type = attn_type
 
+        _NO_VFM = ('plain', 'clearclip', 'sclip', 'maskedclip')
         self.vfm_model = vfm_model
-        if attn_type == 'plain':
-            pass  # no VFM needed for plain inference
+        if attn_type in _NO_VFM:
+            pass  # no VFM needed for plain/ClearCLIP/SCLIP/MaskCLIP
         elif vfm_model == 'sam':
             self.vfm = sam_model_registry["vit_b"](checkpoint=checkpoint)
             # self.vfm = sam_model_registry["vit_l"](checkpoint=checkpoint)
@@ -81,7 +82,7 @@ class ProxyCLIPSegmentation(BaseSegmentor):
         else:
             print("vlm_model not supported")
 
-        if attn_type != 'plain':
+        if attn_type not in _NO_VFM:
             self.vfm = self.vfm.half()
             for p in self.vfm.parameters():
                 p.requires_grad = False
@@ -95,6 +96,22 @@ class ProxyCLIPSegmentation(BaseSegmentor):
         self.num_classes = max(self.query_idx) + 1
         self.query_idx = torch.Tensor(self.query_idx).to(torch.int64).to(device)
 
+        self._query_words = query_words
+        self.query_features = self._encode_query_features(query_words, device)
+
+
+        self.dtype = self.query_features.dtype
+        self.logit_scale = logit_scale
+        self.prob_thd = prob_thd
+        self.area_thd = area_thd
+        self.slide_stride = slide_stride
+        self.slide_crop = slide_crop
+        self.beta = beta
+        self.gamma = gamma
+
+    def _encode_query_features(self, query_words, device=None):
+        if device is None:
+            device = next(self.clip.parameters()).device
         query_features = []
         with torch.no_grad():
             for qw in query_words:
@@ -104,15 +121,36 @@ class ProxyCLIPSegmentation(BaseSegmentor):
                 feature = feature.mean(dim=0)
                 feature /= feature.norm()
                 query_features.append(feature.unsqueeze(0))
-        self.query_features = torch.cat(query_features, dim=0).detach()
+        return torch.cat(query_features, dim=0).detach()
 
+    def set_text_active_paths(self, active_paths):
+        """Set text path decomposition and recompute query_features.
+        active_paths: list of path keys, e.g. ['embed','Layer_0_attn',...] or None to reset.
+        """
+        self.clip.transformer.active_text_paths = active_paths
+        self.clip.transformer.text_path_weights = None
+        self.query_features = self._encode_query_features(self._query_words)
         self.dtype = self.query_features.dtype
-        self.logit_scale = logit_scale
-        self.prob_thd = prob_thd
-        self.slide_stride = slide_stride
-        self.slide_crop = slide_crop
-        self.beta = beta
-        self.gamma = gamma
+
+    def set_text_ffn_decay_weights(self, decay_start=8, min_weight=0.2):
+        """Gradually reduce late FFN weights (Exp E).
+        Layer decay_start..end get FFN weights linearly from (1-step) down to min_weight.
+        e.g. decay_start=8, min_weight=0.2 → L8:0.8, L9:0.6, L10:0.4, L11:0.2
+        """
+        n_layers = len(self.clip.transformer.resblocks)
+        n_late = n_layers - decay_start
+        weights = {'embed': 1.0}
+        for i in range(n_layers):
+            weights[f'Layer_{i}_attn'] = 1.0
+            if i < decay_start:
+                weights[f'Layer_{i}_ffn'] = 1.0
+            else:
+                t = (i - decay_start + 1) / n_late
+                weights[f'Layer_{i}_ffn'] = max(0.0, 1.0 - (1.0 - min_weight) * t)
+        self.clip.transformer.active_text_paths = None
+        self.clip.transformer.text_path_weights = weights
+        self.query_features = self._encode_query_features(self._query_words)
+        self.dtype = self.query_features.dtype
 
     @torch.no_grad()
     def forward_feature(self, img, logit_size=None):
@@ -129,8 +167,8 @@ class ProxyCLIPSegmentation(BaseSegmentor):
         imgs_norm = torch.stack(imgs_norm, dim=0)
         imgs_norm = imgs_norm.half()
 
-        # CSA / plain: no VFM needed
-        if self.clip.visual.attn_type in ('csa', 'plain'):
+        # CSA / plain / ClearCLIP-family: no VFM needed
+        if self.clip.visual.attn_type in ('csa', 'plain', 'clearclip', 'sclip', 'maskedclip'):
             I, J = clip_token_size
             ex_feats = None
 
@@ -187,7 +225,7 @@ class ProxyCLIPSegmentation(BaseSegmentor):
         else:
             I, J = clip_token_size
             ex_feats = None
-
+        
         image_features = self.clip.encode_image(img.half(),
                                                external_feats=ex_feats,
                                                beta=self.beta,
@@ -251,7 +289,29 @@ class ProxyCLIPSegmentation(BaseSegmentor):
                 bboxs.append((x1, x2, y1, y2))
                 
         crop_imgs = torch.cat(crop_imgs, dim=0)
+
+        # Oracle routing: build per-crop binary patch masks from GT
+        if getattr(self, '_oracle_gt', None) is not None and len(self._oracle_gt) > 0:
+            patch_size = self.clip.visual.patch_size[0]
+            oracle_masks = []
+            for (x1, x2, y1, y2), pad in zip(bboxs, pads):
+                gt = self._oracle_gt[0]  # (H_img, W_img), batch_size=1 assumed
+                gt_crop = gt[y1:y2, x1:x2].float()
+                # Resize GT crop to padded crop size, then to patch grid
+                H_pad = (y2 - y1) + pad[2] + pad[3]
+                W_pad = (x2 - x1) + pad[0] + pad[1]
+                I_p, J_p = H_pad // patch_size, W_pad // patch_size
+                binary = ((gt_crop > 0) & (gt_crop != 255)).float()
+                binary_patch = F.interpolate(
+                    binary.unsqueeze(0).unsqueeze(0), size=(I_p, J_p), mode='nearest'
+                ).squeeze()  # (I_p, J_p)
+                oracle_masks.append(binary_patch.reshape(1, -1))  # (1, N_patches)
+            self.clip.visual.oracle_mask = torch.cat(oracle_masks, dim=0).to(crop_imgs.dtype)
+        else:
+            self.clip.visual.oracle_mask = None
+
         crop_seg_logit = self.forward_feature(crop_imgs).detach()
+        self.clip.visual.oracle_mask = None  # clear after use
         
         for idx in range(len(bboxs)):
             x1, x2, y1, y2 = bboxs[idx]
@@ -288,6 +348,23 @@ class ProxyCLIPSegmentation(BaseSegmentor):
                                       padding_size=[0, 0, 0, 0])
                               ] * inputs.shape[0]
 
+        # Oracle routing: store GT masks resized to input spatial resolution
+        if getattr(self, 'oracle_routing', False) and data_samples is not None:
+            h_img, w_img = inputs.shape[2:]
+            oracle_gt = []
+            for ds in data_samples:
+                if hasattr(ds, 'gt_sem_seg'):
+                    gt = ds.gt_sem_seg.data.float()  # (1, H, W) or (H, W)
+                    if gt.dim() == 2:
+                        gt = gt.unsqueeze(0).unsqueeze(0)  # (1, 1, H, W)
+                    elif gt.dim() == 3:
+                        gt = gt.unsqueeze(0)              # (1, 1, H, W)
+                    gt_resized = F.interpolate(gt, size=(h_img, w_img), mode='nearest')
+                    oracle_gt.append(gt_resized.squeeze().long().to(inputs.device))
+            self._oracle_gt = oracle_gt if oracle_gt else None
+        else:
+            self._oracle_gt = None
+
         if self.slide_crop > 0:
             seg_logits = self.forward_slide(inputs, batch_img_metas, self.slide_stride, self.slide_crop)
         else:
@@ -307,6 +384,13 @@ class ProxyCLIPSegmentation(BaseSegmentor):
                 cls_index = nn.functional.one_hot(self.query_idx)
                 cls_index = cls_index.T.view(num_cls, num_queries, 1, 1)
                 seg_logits = (seg_logits * cls_index).max(1)[0]
+
+            if self.area_thd is not None:
+                # Force segmentations with area < self.area_thd to 0 (background)
+                predictions = nn.functional.one_hot(seg_logits.argmax(0), num_cls).to(seg_logits.dtype)
+                area_pred = predictions[:, :, 1:].sum((0, 1), keepdim=True)  # prone background
+                area_pred = (area_pred > self.area_thd * area_pred.sum()).to(seg_logits.dtype)          
+                seg_logits[1:] *= area_pred.transpose(0, -1)
 
             seg_pred = seg_logits.argmax(0, keepdim=True)
             seg_pred[seg_logits.max(0, keepdim=True)[0] < self.prob_thd] = 0

@@ -1,0 +1,3840 @@
+cfg_voc21
+aAcc: 86.75
+mIoU: 56.41
+mAcc: 76.89
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 76.38
+mIoU: 38.42
+mAcc: 56.15
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 73.38
+mIoU: 33.97
+mAcc: 50.11
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 80.54
+mIoU: 39.04
+mAcc: 48.48
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 78.42
+mIoU: 41.17
+mAcc: 58.6
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 84.09
+mIoU: 47.63
+mAcc: 56.31
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.1
+mIoU: 61.22
+mAcc: 75.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.1
+mIoU: 61.22
+mAcc: 75.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 69.22
+mIoU: 30.03
+mAcc: 49.87
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.24
+mIoU: 38.23
+mAcc: 60.82
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 82.39
+mIoU: 51.8
+mAcc: 72.18
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 77.91
+mIoU: 30.1
+mAcc: 38.47
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.1
+mIoU: 61.22
+mAcc: 75.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.44
+mIoU: 3.91
+mAcc: 5.18
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.18
+mIoU: 61.7
+mAcc: 77.52
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.35
+mIoU: 3.52
+mAcc: 4.79
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.91
+mIoU: 5.76
+mAcc: 7.21
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 76.39
+mIoU: 11.05
+mAcc: 12.36
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 78.99
+mIoU: 16.46
+mAcc: 17.9
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.26
+mIoU: 3.8
+mAcc: 5.06
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 78.73
+mIoU: 27.25
+mAcc: 34.33
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 72.74
+mIoU: 54.78
+mAcc: 74.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 75.19
+mIoU: 13.98
+mAcc: 15.56
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.41
+mIoU: 60.36
+mAcc: 78.11
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 74.02
+mIoU: 5.54
+mAcc: 6.8
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.08
+mIoU: 60.12
+mAcc: 78.35
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.41
+mIoU: 60.36
+mAcc: 78.11
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 74.02
+mIoU: 5.54
+mAcc: 6.8
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.08
+mIoU: 60.12
+mAcc: 78.35
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.19
+mIoU: 61.53
+mAcc: 76.34
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.92
+mIoU: 5.3
+mAcc: 6.59
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.23
+mIoU: 61.53
+mAcc: 76.3
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.23
+mIoU: 61.53
+mAcc: 76.3
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.16
+mIoU: 61.44
+mAcc: 76.05
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 71.4
+mIoU: 3.49
+mAcc: 4.71
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.13
+mIoU: 61.33
+mAcc: 76.16
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.05
+mIoU: 61.1
+mAcc: 75.12
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.05
+mIoU: 61.1
+mAcc: 75.12
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.37
+mIoU: 4.32
+mAcc: 5.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.19
+mIoU: 61.5
+mAcc: 76.01
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.74
+mIoU: 5.84
+mAcc: 8.54
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.24
+mIoU: 61.42
+mAcc: 75.69
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.03
+mIoU: 61.07
+mAcc: 75.21
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.03
+mIoU: 61.07
+mAcc: 75.21
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.1
+mIoU: 61.16
+mAcc: 75.57
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.5
+mIoU: 61.92
+mAcc: 76.46
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.12
+mIoU: 61.33
+mAcc: 76.2
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.97
+mIoU: 60.77
+mAcc: 74.3
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.97
+mIoU: 60.77
+mAcc: 74.3
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.23
+mIoU: 61.57
+mAcc: 75.78
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.35
+mIoU: 61.79
+mAcc: 76.28
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.33
+mIoU: 3.51
+mAcc: 4.78
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.78
+mIoU: 60.63
+mAcc: 74.51
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.44
+mIoU: 61.24
+mAcc: 77.6
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.07
+mIoU: 61.21
+mAcc: 75.33
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.07
+mIoU: 61.21
+mAcc: 75.33
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.04
+mIoU: 60.89
+mAcc: 74.61
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.04
+mIoU: 60.89
+mAcc: 74.61
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 74.69
+mIoU: 9.05
+mAcc: 10.89
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.94
+mIoU: 60.81
+mAcc: 74.88
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.94
+mIoU: 60.81
+mAcc: 74.88
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 78.79
+mIoU: 18.91
+mAcc: 20.87
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.81
+mIoU: 60.43
+mAcc: 74.53
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.81
+mIoU: 60.43
+mAcc: 74.53
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 77.7
+mIoU: 9.69
+mAcc: 11.03
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.87
+mIoU: 60.83
+mAcc: 76.14
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.87
+mIoU: 60.83
+mAcc: 76.14
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.41
+mIoU: 4.62
+mAcc: 6.05
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.07
+mIoU: 60.14
+mAcc: 72.97
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 87.07
+mIoU: 60.14
+mAcc: 72.97
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 78.19
+mIoU: 27.27
+mAcc: 39.52
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 79.79
+mIoU: 30.48
+mAcc: 36.08
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 79.79
+mIoU: 30.48
+mAcc: 36.08
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.59
+mIoU: 51.95
+mAcc: 73.5
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.37
+mIoU: 56.83
+mAcc: 66.57
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 86.37
+mIoU: 56.83
+mAcc: 66.57
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 84.09
+mIoU: 48.89
+mAcc: 57.5
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 79.03
+mIoU: 36.94
+mAcc: 61.59
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 0.24
+mIoU: 0.06
+mAcc: 1.75
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 0.46
+mIoU: 0.11
+mAcc: 1.23
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 1.53
+mIoU: 0.22
+mAcc: 6.04
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 11.88
+mIoU: 1.46
+mAcc: 4.47
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 23.24
+mIoU: 14.43
+mAcc: 33.67
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 0.82
+mIoU: 0.12
+mAcc: 4.2
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 80.48
+mIoU: 37.11
+mAcc: 62.12
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 0.6
+mIoU: 0.09
+mAcc: 4.36
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 0.15
+mIoU: 0.02
+mAcc: 3.01
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 2.98
+mIoU: 0.17
+mAcc: 4.81
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 1.48
+mIoU: 0.45
+mAcc: 3.6
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 3.86
+mIoU: 0.84
+mAcc: 5.57
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 11.27
+mIoU: 1.92
+mAcc: 10.75
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 8.93
+mIoU: 5.05
+mAcc: 26.45
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 2.41
+mIoU: 0.91
+mAcc: 6.1
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 6.28
+mIoU: 2.95
+mAcc: 10.61
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 2.05
+mIoU: 4.27
+mAcc: 12.37
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 8.94
+mIoU: 4.83
+mAcc: 15.69
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 9.59
+mIoU: 3.47
+mAcc: 13.08
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 13.35
+mIoU: 9.24
+mAcc: 28.37
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 1.37
+mIoU: 0.16
+mAcc: 0.45
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.58
+mIoU: 38.34
+mAcc: 60.81
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 3.12
+mIoU: 1.24
+mAcc: 8.11
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.52
+mIoU: 38.33
+mAcc: 60.87
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 21.64
+mIoU: 11.31
+mAcc: 27.49
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.45
+mIoU: 38.28
+mAcc: 60.96
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 30.2
+mIoU: 16.42
+mAcc: 34.01
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.37
+mIoU: 38.46
+mAcc: 60.68
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 31.44
+mIoU: 11.55
+mAcc: 27.9
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.58
+mIoU: 38.37
+mAcc: 61.13
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 74.92
+mIoU: 38.12
+mAcc: 60.73
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 37.77
+mIoU: 10.94
+mAcc: 20.71
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 74.42
+mIoU: 37.99
+mAcc: 60.59
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 26.91
+mIoU: 13.77
+mAcc: 42.71
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 76.91
+mIoU: 38.96
+mAcc: 61.41
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 66.17
+mIoU: 29.21
+mAcc: 51.72
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.84
+mIoU: 38.43
+mAcc: 61.03
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 48.82
+mIoU: 26.75
+mAcc: 51.94
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 77.1
+mIoU: 39.42
+mAcc: 60.4
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.7
+mIoU: 37.42
+mAcc: 60.64
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.63
+mIoU: 38.45
+mAcc: 61.0
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.79
+mIoU: 37.33
+mAcc: 61.3
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.24
+mIoU: 38.12
+mAcc: 60.78
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.01
+mIoU: 38.16
+mAcc: 60.82
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.91
+mIoU: 38.11
+mAcc: 60.57
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.25
+mIoU: 38.28
+mAcc: 60.83
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 76.39
+mIoU: 38.69
+mAcc: 61.77
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 81.18
+mIoU: 50.92
+mAcc: 74.65
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 81.18
+mIoU: 50.92
+mAcc: 74.65
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 74.09
+mIoU: 37.82
+mAcc: 60.22
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 74.48
+mIoU: 6.45
+mAcc: 7.78
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.03
+mIoU: 3.5
+mAcc: 4.75
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.34
+mIoU: 3.77
+mAcc: 5.04
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.94
+mIoU: 6.12
+mAcc: 8.32
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.58
+mIoU: 4.38
+mAcc: 5.65
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.58
+mIoU: 4.38
+mAcc: 5.65
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 73.7
+mIoU: 37.06
+mAcc: 59.66
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.14
+mIoU: 51.82
+mAcc: 73.34
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.2
+mIoU: 51.81
+mAcc: 72.99
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 80.96
+mIoU: 51.08
+mAcc: 75.24
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.04
+mIoU: 51.64
+mAcc: 73.1
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 80.96
+mIoU: 51.08
+mAcc: 75.24
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.24
+mIoU: 51.86
+mAcc: 73.01
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 74.21
+mIoU: 37.27
+mAcc: 60.34
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 82.36
+mIoU: 51.81
+mAcc: 72.61
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.25
+mIoU: 51.68
+mAcc: 72.37
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.36
+mIoU: 51.99
+mAcc: 73.44
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 81.93
+mIoU: 51.58
+mAcc: 73.23
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.51
+mIoU: 52.13
+mAcc: 72.59
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 76.18
+mIoU: 38.82
+mAcc: 60.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 81.97
+mIoU: 51.53
+mAcc: 73.23
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 83.12
+mIoU: 52.24
+mAcc: 70.02
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.83
+mIoU: 51.92
+mAcc: 72.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 0.34
+mIoU: 0.08
+mAcc: 2.78
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 1.48
+mIoU: 0.26
+mAcc: 5.52
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 12.74
+mIoU: 1.62
+mAcc: 4.83
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.35
+mIoU: 31.49
+mAcc: 58.0
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 0.93
+mIoU: 0.14
+mAcc: 4.61
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 0.71
+mIoU: 0.1
+mAcc: 5.47
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 3.19
+mIoU: 0.18
+mAcc: 5.07
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 3.53
+mIoU: 0.74
+mAcc: 4.84
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 10.75
+mIoU: 1.77
+mAcc: 11.08
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 1.83
+mIoU: 0.46
+mAcc: 5.67
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 2.22
+mIoU: 2.44
+mAcc: 9.63
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 8.7
+mIoU: 2.45
+mAcc: 11.71
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 73.94
+mIoU: 36.74
+mAcc: 57.87
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 2.33
+mIoU: 0.28
+mAcc: 0.77
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 69.53
+mIoU: 30.09
+mAcc: 49.81
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.48
+mIoU: 30.11
+mAcc: 49.86
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.43
+mIoU: 30.13
+mAcc: 50.03
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 69.25
+mIoU: 30.13
+mAcc: 49.56
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.6
+mIoU: 30.26
+mAcc: 50.27
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 68.99
+mIoU: 29.95
+mAcc: 49.83
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 68.29
+mIoU: 29.75
+mAcc: 49.47
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 70.92
+mIoU: 30.67
+mAcc: 50.34
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.81
+mIoU: 30.24
+mAcc: 50.06
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.97
+mIoU: 6.8
+mAcc: 8.33
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 73.97
+mIoU: 6.8
+mAcc: 8.33
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 70.96
+mIoU: 30.88
+mAcc: 49.11
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.75
+mIoU: 29.4
+mAcc: 50.41
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.67
+mIoU: 30.02
+mAcc: 51.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 77.7
+mIoU: 15.21
+mAcc: 17.1
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 77.7
+mIoU: 15.21
+mAcc: 17.1
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 75.22
+mIoU: 5.76
+mAcc: 7.0
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 75.22
+mIoU: 5.76
+mAcc: 7.0
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 71.49
+mIoU: 4.6
+mAcc: 7.1
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 71.49
+mIoU: 4.6
+mAcc: 7.1
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 76.95
+mIoU: 26.11
+mAcc: 39.3
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 76.95
+mIoU: 26.11
+mAcc: 39.3
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 74.72
+mIoU: 41.48
+mAcc: 70.49
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 74.72
+mIoU: 41.48
+mAcc: 70.49
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 80.05
+mIoU: 37.95
+mAcc: 47.66
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 80.05
+mIoU: 37.95
+mAcc: 47.66
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.2
+mIoU: 51.82
+mAcc: 73.15
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.2
+mIoU: 51.82
+mAcc: 73.15
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.48
+mIoU: 51.81
+mAcc: 71.83
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.48
+mIoU: 51.81
+mAcc: 71.83
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.39
+mIoU: 51.7
+mAcc: 71.88
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.39
+mIoU: 51.7
+mAcc: 71.88
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.71
+mIoU: 51.71
+mAcc: 70.68
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.71
+mIoU: 51.71
+mAcc: 70.68
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.43
+mIoU: 51.8
+mAcc: 71.96
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.43
+mIoU: 51.8
+mAcc: 71.96
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.83
+mIoU: 52.04
+mAcc: 71.01
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.83
+mIoU: 52.04
+mAcc: 71.01
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.28
+mIoU: 51.3
+mAcc: 71.5
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.28
+mIoU: 51.3
+mAcc: 71.5
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.5
+mIoU: 51.58
+mAcc: 71.29
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.5
+mIoU: 51.58
+mAcc: 71.29
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.0
+mIoU: 51.66
+mAcc: 73.27
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.0
+mIoU: 51.66
+mAcc: 73.27
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.47
+mIoU: 50.35
+mAcc: 68.71
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 82.47
+mIoU: 50.35
+mAcc: 68.71
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 78.62
+mIoU: 27.26
+mAcc: 33.47
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 78.62
+mIoU: 27.26
+mAcc: 33.47
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 83.29
+mIoU: 49.0
+mAcc: 61.92
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 83.29
+mIoU: 49.0
+mAcc: 61.92
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 73.34
+mIoU: 29.69
+mAcc: 52.42
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 73.34
+mIoU: 29.69
+mAcc: 52.42
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 1.05
+mIoU: 0.19
+mAcc: 3.41
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 1.05
+mIoU: 0.19
+mAcc: 3.41
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 21.46
+mIoU: 11.02
+mAcc: 27.18
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 21.46
+mIoU: 11.02
+mAcc: 27.18
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 74.74
+mIoU: 29.67
+mAcc: 52.59
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 74.74
+mIoU: 29.67
+mAcc: 52.59
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 0.22
+mIoU: 0.03
+mAcc: 4.47
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 0.22
+mIoU: 0.03
+mAcc: 4.47
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 2.18
+mIoU: 0.65
+mAcc: 5.53
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 2.18
+mIoU: 0.65
+mAcc: 5.53
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 9.35
+mIoU: 3.93
+mAcc: 22.06
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 9.35
+mIoU: 3.93
+mAcc: 22.06
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 4.82
+mIoU: 2.12
+mAcc: 9.0
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 4.82
+mIoU: 2.12
+mAcc: 9.0
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 8.96
+mIoU: 4.16
+mAcc: 13.82
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 8.96
+mIoU: 4.16
+mAcc: 13.82
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 12.74
+mIoU: 7.5
+mAcc: 23.81
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 12.74
+mIoU: 7.5
+mAcc: 23.81
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 3.61
+mIoU: 1.43
+mAcc: 8.32
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 3.61
+mIoU: 1.43
+mAcc: 8.32
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 19.03
+mIoU: 8.01
+mAcc: 21.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 19.03
+mIoU: 8.01
+mAcc: 21.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 26.74
+mIoU: 11.73
+mAcc: 26.35
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 26.74
+mIoU: 11.73
+mAcc: 26.35
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 28.94
+mIoU: 9.03
+mAcc: 21.88
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 28.94
+mIoU: 9.03
+mAcc: 21.88
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 31.31
+mIoU: 8.26
+mAcc: 16.6
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 31.31
+mIoU: 8.26
+mAcc: 16.6
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 23.65
+mIoU: 10.57
+mAcc: 36.4
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 23.65
+mIoU: 10.57
+mAcc: 36.4
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 61.47
+mIoU: 22.81
+mAcc: 42.36
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 61.47
+mIoU: 22.81
+mAcc: 42.36
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 46.7
+mIoU: 21.75
+mAcc: 44.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 46.7
+mIoU: 21.75
+mAcc: 44.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.69
+mIoU: 30.29
+mAcc: 50.07
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.69
+mIoU: 30.29
+mAcc: 50.07
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.26
+mIoU: 30.0
+mAcc: 49.94
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.26
+mIoU: 30.0
+mAcc: 49.94
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 68.96
+mIoU: 29.97
+mAcc: 49.88
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 68.96
+mIoU: 29.97
+mAcc: 49.88
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.9
+mIoU: 29.96
+mAcc: 49.64
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.9
+mIoU: 29.96
+mAcc: 49.64
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.26
+mIoU: 30.07
+mAcc: 49.87
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 69.26
+mIoU: 30.07
+mAcc: 49.87
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 70.35
+mIoU: 30.57
+mAcc: 50.73
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 70.35
+mIoU: 30.57
+mAcc: 50.73
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 68.14
+mIoU: 29.69
+mAcc: 49.27
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 68.14
+mIoU: 29.69
+mAcc: 49.27
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 67.91
+mIoU: 29.37
+mAcc: 49.3
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 67.91
+mIoU: 29.37
+mAcc: 49.3
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 68.18
+mIoU: 29.28
+mAcc: 49.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 68.18
+mIoU: 29.28
+mAcc: 49.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 70.06
+mIoU: 30.38
+mAcc: 48.82
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 70.06
+mIoU: 30.38
+mAcc: 48.82
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 63.18
+mIoU: 25.11
+mAcc: 47.63
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 63.18
+mIoU: 25.11
+mAcc: 47.63
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 67.81
+mIoU: 28.81
+mAcc: 47.03
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 67.81
+mIoU: 28.81
+mAcc: 47.03
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 80.38
+mIoU: 50.01
+mAcc: 75.33
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 82.73
+mIoU: 73.95
+mAcc: 90.41
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 71.99
+mIoU: 27.59
+mAcc: 51.73
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 85.44
+mIoU: 58.77
+mAcc: 78.55
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_ade20k
+aAcc: 39.92
+mIoU: 15.69
+mAcc: 36.06
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 49.26
+mIoU: 30.79
+mAcc: 52.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_voc20
+aAcc: 83.09
+mIoU: 73.95
+mAcc: 90.03
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 77.56
+mIoU: 34.16
+mAcc: 60.42
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_context59
+aAcc: 56.75
+mIoU: 32.3
+mAcc: 57.53
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 72.13
+mIoU: 32.83
+mAcc: 53.56
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 40.45
+mIoU: 21.19
+mAcc: 44.15
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 83.12
+mIoU: 52.24
+mAcc: 70.02
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 89.71
+mIoU: 81.95
+mAcc: 91.12
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 69.75
+mIoU: 29.4
+mAcc: 50.41
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 42.54
+mIoU: 17.18
+mAcc: 35.85
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_ade20k
+aAcc: 48.37
+mIoU: 18.83
+mAcc: 41.31
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 50.78
+mIoU: 32.49
+mAcc: 51.19
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 60.65
+mIoU: 35.89
+mAcc: 57.69
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 74.74
+mIoU: 33.02
+mAcc: 48.11
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 41.15
+mIoU: 23.78
+mAcc: 42.74
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 81.18
+mIoU: 50.92
+mAcc: 74.65
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_context60
+aAcc: 50.41
+mIoU: 33.78
+mAcc: 53.51
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_voc20
+aAcc: 89.91
+mIoU: 81.56
+mAcc: 92.07
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 73.34
+mIoU: 29.69
+mAcc: 52.42
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 42.37
+mIoU: 16.47
+mAcc: 35.74
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 51.74
+mIoU: 31.29
+mAcc: 52.53
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 60.32
+mIoU: 34.27
+mAcc: 56.94
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 72.85
+mIoU: 32.9
+mAcc: 53.18
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_context59
+aAcc: 60.19
+mIoU: 35.28
+mAcc: 61.39
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_stuff164k
+aAcc: 42.69
+mIoU: 22.41
+mAcc: 43.22
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 81.76
+mIoU: 43.6
+mAcc: 53.96
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 86.87
+mIoU: 75.26
+mAcc: 87.03
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 77.36
+mIoU: 34.98
+mAcc: 54.2
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 48.59
+mIoU: 17.01
+mAcc: 33.17
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 53.6
+mIoU: 33.14
+mAcc: 51.12
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 63.46
+mIoU: 36.35
+mAcc: 58.21
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 75.39
+mIoU: 28.43
+mAcc: 36.45
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_object
+aAcc: 75.09
+mIoU: 37.23
+mAcc: 57.64
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 44.71
+mIoU: 23.48
+mAcc: 42.91
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 82.55
+mIoU: 51.92
+mAcc: 72.4
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 91.07
+mIoU: 83.04
+mAcc: 91.6
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 71.1
+mIoU: 30.32
+mAcc: 51.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 40.52
+mIoU: 16.98
+mAcc: 35.59
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 51.89
+mIoU: 32.3
+mAcc: 52.24
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_coco_stuff164k
+aAcc: 43.39
+mIoU: 23.42
+mAcc: 48.07
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_context59
+aAcc: 61.27
+mIoU: 35.75
+mAcc: 57.88
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_voc21
+aAcc: 86.78
+mIoU: 60.63
+mAcc: 74.51
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_coco_object
+aAcc: 74.09
+mIoU: 32.83
+mAcc: 50.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_voc20
+aAcc: 89.7
+mIoU: 80.88
+mAcc: 90.29
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_coco_stuff164k
+aAcc: 41.64
+mIoU: 23.53
+mAcc: 42.48
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_city_scapes
+aAcc: 75.7
+mIoU: 37.42
+mAcc: 60.64
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 51.77
+mIoU: 20.8
+mAcc: 41.91
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 51.02
+mIoU: 34.82
+mAcc: 50.83
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 64.33
+mIoU: 39.01
+mAcc: 62.0
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 76.72
+mIoU: 37.33
+mAcc: 51.68
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 44.54
+mIoU: 26.35
+mAcc: 47.15
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 86.41
+mIoU: 60.36
+mAcc: 78.11
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 90.3
+mIoU: 81.35
+mAcc: 91.39
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 79.03
+mIoU: 36.94
+mAcc: 61.59
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 51.12
+mIoU: 19.94
+mAcc: 41.31
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 52.52
+mIoU: 34.14
+mAcc: 53.57
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 64.01
+mIoU: 37.68
+mAcc: 60.95
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 75.94
+mIoU: 37.71
+mAcc: 57.46
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 45.83
+mIoU: 24.88
+mAcc: 47.29
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 85.91
+mIoU: 53.47
+mAcc: 63.92
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 85.39
+mIoU: 71.7
+mAcc: 84.19
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 82.36
+mIoU: 42.12
+mAcc: 61.19
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 55.77
+mIoU: 20.27
+mAcc: 38.79
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 52.32
+mIoU: 34.11
+mAcc: 48.37
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 66.23
+mIoU: 38.44
+mAcc: 60.6
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 76.28
+mIoU: 31.08
+mAcc: 38.14
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 47.46
+mIoU: 25.3
+mAcc: 45.72
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 86.9
+mIoU: 60.93
+mAcc: 76.95
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 91.16
+mIoU: 82.43
+mAcc: 91.09
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 77.06
+mIoU: 37.91
+mAcc: 61.42
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 50.07
+mIoU: 20.63
+mAcc: 41.85
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 51.85
+mIoU: 34.75
+mAcc: 52.3
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 64.93
+mIoU: 38.99
+mAcc: 62.06
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 76.48
+mIoU: 37.3
+mAcc: 54.34
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 45.14
+mIoU: 26.22
+mAcc: 46.9
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 19.93
+mIoU: 1.09
+mAcc: 5.09
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 1.49
+mIoU: 0.3
+mAcc: 6.67
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 73.32
+mIoU: 3.49
+mAcc: 4.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_ade20k
+aAcc: 0.05
+mIoU: 0.0
+mAcc: 0.31
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 12.57
+mIoU: 0.21
+mAcc: 1.67
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_voc20
+aAcc: 20.45
+mIoU: 1.93
+mAcc: 6.03
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 2.19
+mIoU: 0.61
+mAcc: 8.34
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_context59
+aAcc: 1.69
+mIoU: 0.13
+mAcc: 1.65
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 70.49
+mIoU: 0.87
+mAcc: 1.23
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 0.57
+mIoU: 0.04
+mAcc: 0.59
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 82.42
+mIoU: 51.93
+mAcc: 72.87
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 91.04
+mIoU: 83.04
+mAcc: 91.81
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 71.94
+mIoU: 30.55
+mAcc: 51.93
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 41.2
+mIoU: 16.97
+mAcc: 35.71
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_ade20k
+aAcc: 0.91
+mIoU: 0.09
+mAcc: 0.65
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 51.97
+mIoU: 32.27
+mAcc: 52.4
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 61.3
+mIoU: 35.7
+mAcc: 57.86
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 73.97
+mIoU: 32.94
+mAcc: 50.98
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 41.96
+mIoU: 23.47
+mAcc: 42.7
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_context60
+aAcc: 12.58
+mIoU: 0.21
+mAcc: 1.67
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_voc21
+aAcc: 82.5
+mIoU: 51.47
+mAcc: 71.03
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 91.05
+mIoU: 82.94
+mAcc: 91.79
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 71.57
+mIoU: 30.05
+mAcc: 52.12
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 39.83
+mIoU: 16.86
+mAcc: 35.45
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 51.02
+mIoU: 31.74
+mAcc: 51.06
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 61.13
+mIoU: 35.16
+mAcc: 57.5
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_context59
+aAcc: 5.44
+mIoU: 0.7
+mAcc: 2.78
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 74.31
+mIoU: 32.32
+mAcc: 48.5
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 41.76
+mIoU: 23.12
+mAcc: 42.41
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 82.38
+mIoU: 51.54
+mAcc: 71.56
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 90.86
+mIoU: 82.74
+mAcc: 92.04
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 72.59
+mIoU: 30.28
+mAcc: 52.32
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 40.65
+mIoU: 16.83
+mAcc: 35.63
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 50.98
+mIoU: 31.67
+mAcc: 51.2
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 61.03
+mIoU: 35.03
+mAcc: 57.48
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 74.21
+mIoU: 32.47
+mAcc: 49.0
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_object
+aAcc: 70.49
+mIoU: 0.87
+mAcc: 1.23
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 42.08
+mIoU: 22.99
+mAcc: 42.77
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_coco_stuff164k
+aAcc: 1.63
+mIoU: 0.1
+mAcc: 1.12
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 86.86
+mIoU: 60.98
+mAcc: 77.16
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 91.09
+mIoU: 82.36
+mAcc: 91.19
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 77.84
+mIoU: 38.16
+mAcc: 61.62
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 50.63
+mIoU: 20.68
+mAcc: 41.96
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 52.12
+mIoU: 34.8
+mAcc: 52.65
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 64.98
+mIoU: 38.95
+mAcc: 62.01
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 76.47
+mIoU: 37.51
+mAcc: 54.91
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_voc21
+aAcc: 81.53
+mIoU: 38.42
+mAcc: 44.86
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 84.47
+mIoU: 72.01
+mAcc: 81.12
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 64.25
+mIoU: 28.17
+mAcc: 47.44
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 36.68
+mIoU: 15.11
+mAcc: 28.61
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_coco_stuff164k
+aAcc: 45.43
+mIoU: 26.12
+mAcc: 47.09
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_context60
+aAcc: 48.16
+mIoU: 29.82
+mAcc: 42.63
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_voc21
+aAcc: 82.39
+mIoU: 51.8
+mAcc: 72.18
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 88.86
+mIoU: 80.94
+mAcc: 90.36
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 69.22
+mIoU: 30.03
+mAcc: 49.87
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_voc21
+aAcc: 86.6
+mIoU: 60.29
+mAcc: 76.07
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_context59
+aAcc: 60.16
+mIoU: 34.35
+mAcc: 54.39
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_ade20k
+aAcc: 40.11
+mIoU: 16.64
+mAcc: 35.48
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_voc21
+aAcc: 87.1
+mIoU: 61.22
+mAcc: 75.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_coco_object
+aAcc: 75.09
+mIoU: 26.45
+mAcc: 33.04
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_voc20
+aAcc: 91.21
+mIoU: 82.43
+mAcc: 91.25
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_context60
+aAcc: 50.83
+mIoU: 32.56
+mAcc: 52.4
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_voc20
+aAcc: 89.02
+mIoU: 80.27
+mAcc: 89.97
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 77.46
+mIoU: 37.43
+mAcc: 61.41
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 75.24
+mIoU: 38.23
+mAcc: 60.82
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_coco_stuff164k
+aAcc: 37.82
+mIoU: 22.7
+mAcc: 38.35
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_context59
+aAcc: 59.26
+mIoU: 35.92
+mAcc: 57.42
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 73.71
+mIoU: 33.04
+mAcc: 51.7
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_voc21
+aAcc: 82.39
+mIoU: 51.8
+mAcc: 72.18
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 88.86
+mIoU: 80.94
+mAcc: 90.36
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 69.22
+mIoU: 30.03
+mAcc: 49.87
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 40.11
+mIoU: 16.64
+mAcc: 35.48
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset

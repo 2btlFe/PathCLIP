@@ -12,7 +12,7 @@ import numpy as np
 from .utils import to_2tuple
 from .pos_embed import get_2d_sincos_pos_embed
 from .path_weight_policy import PathWeightPolicy
-
+import ipdb
 
 class LayerNormFp32(nn.LayerNorm):
     """Subclass torch's LayerNorm to handle fp16 (by casting to float32 and back)."""
@@ -21,7 +21,6 @@ class LayerNormFp32(nn.LayerNorm):
         orig_type = x.dtype
         x = F.layer_norm(x.to(torch.float32), self.normalized_shape, self.weight, self.bias, self.eps)
         return x.to(orig_type)
-
 
 class LayerNorm(nn.LayerNorm):
     """Subclass torch's LayerNorm (with cast back to input dtype)."""
@@ -318,13 +317,48 @@ class Transformer(nn.Module):
         return self.resblocks[0].mlp.c_fc.weight.dtype
 
     def forward(self, x: torch.Tensor, attn_mask: Optional[torch.Tensor] = None):
-        for r in self.resblocks:
-            if self.grad_checkpointing and not torch.jit.is_scripting():
-                # TODO: handle kwargs https://github.com/pytorch/pytorch/issues/79887#issuecomment-1161758372
-                x = checkpoint(r, x, None, None, attn_mask)
-            else:
-                x = r(x, attn_mask=attn_mask)
-        return x
+        active_text_paths = getattr(self, 'active_text_paths', None)
+        text_path_weights = getattr(self, 'text_path_weights', None)
+
+        if active_text_paths is None and text_path_weights is None:
+            for r in self.resblocks:
+                if self.grad_checkpointing and not torch.jit.is_scripting():
+                    x = checkpoint(r, x, None, None, attn_mask)
+                else:
+                    x = r(x, attn_mask=attn_mask)
+            return x
+
+        # Path decomposition mode
+        paths = {'embed': x.clone()}
+        for idx, r in enumerate(self.resblocks):
+            x_norm = r.ln_1(x)
+            attn_path = r.ls_1(r.attention(q_x=x_norm, attn_mask=attn_mask))
+            ffn_path  = r.ls_2(r.mlp(r.ln_2(x + attn_path)))
+            paths[f'Layer_{idx}_attn'] = attn_path
+            paths[f'Layer_{idx}_ffn']  = ffn_path
+            x = x + attn_path + ffn_path
+
+        if active_text_paths is not None:
+            # Binary selection mode
+            selected = [paths[k] for k in active_text_paths if k in paths]
+            return sum(selected) if selected else x
+
+        # Weighted sum mode (text_path_weights dict: path_key -> float, default 1.0)
+        all_keys = ['embed'] + [
+            f'Layer_{i}_{t}'
+            for i in range(len(self.resblocks))
+            for t in ('attn', 'ffn')
+        ]
+        result = None
+        for k in all_keys:
+            if k not in paths:
+                continue
+            w = text_path_weights.get(k, 1.0)
+            if w == 0.0:
+                continue
+            contrib = paths[k] * w if w != 1.0 else paths[k]
+            result = contrib if result is None else result + contrib
+        return result if result is not None else x
 
 
 class VisionTransformer(nn.Module):
@@ -506,6 +540,10 @@ class VisionTransformer(nn.Module):
         return pooled, tokens
 
     def forward(self, x: torch.Tensor, ex_feats: Optional[torch.Tensor] = None, beta=1.2, gamma=3.0, clip_type='ProxyCLIP'):
+        # Honor instance-level attn_type set by ProxyCLIPSegmentation
+        _attn_map = {'proxyclip': 'ProxyCLIP', 'clearclip': 'ClearCLIP',
+                     'sclip': 'SCLIP', 'maskedclip': 'MaskCLIP', 'plain': 'vanilla'}
+        clip_type = _attn_map.get(getattr(self, 'attn_type', '').lower(), clip_type)
         B, nc, w, h = x.shape
         x = self.conv1(x)  # shape = [*, width, grid, grid]
         x = x.reshape(x.shape[0], x.shape[1], -1)  # shape = [*, width, grid ** 2]
@@ -531,34 +569,40 @@ class VisionTransformer(nn.Module):
         paths = {}
         paths['conv'] = x.clone()
 
+        # Determine if CLS attention extraction is needed for cls_attn_routing policy
+        cls_attn_map = None
+        cls_attn_tgt = None
+        if self.weight_policy is not None and getattr(self.weight_policy, 'policy', '') == 'cls_attn_routing':
+            # Oracle mode: use pre-set binary GT mask instead of CLS attention
+            if getattr(self, 'oracle_mask', None) is not None:
+                cls_attn_map = self.oracle_mask  # (B, N_patches), binary 0/1
+            else:
+                cls_attn_tgt = self.weight_policy.kwargs.get('car_attn_layer', 6)
+
         for idx, blk in enumerate(self.transformer.resblocks[:-1]):
-            attn_path = blk.ls_1(blk.attention(q_x=blk.ln_1(x)))
+            x_norm = blk.ln_1(x)
+            if cls_attn_tgt is not None and idx == cls_attn_tgt:
+                # Capture CLS attention at this layer (used for per-patch routing)
+                attn_out, attn_w = blk.attn(x_norm, x_norm, x_norm, need_weights=True)
+                attn_path = blk.ls_1(attn_out)
+                # attn_w: (B, L, L) averaged over heads; CLS=index 0, patches=1:
+                cls_attn_map = attn_w[:, 0, 1:].detach()  # (B, N_patches)
+            else:
+                attn_path = blk.ls_1(blk.attention(q_x=x_norm))
             ffn_path = blk.ls_2(blk.mlp(blk.ln_2(x + attn_path)))
             paths[f'Layer_{idx}_attn'] = attn_path
             paths[f'Layer_{idx}_ffn'] = ffn_path
             x = x + attn_path + ffn_path
-
-        last_ln = self.transformer.resblocks[-1].ln_1
-        if self.path_ln_normalize:
-            # Normalize each path delta to equal scale before combining, addressing
-            # the high-L1-norm-but-low-text-alignment problem in late layers.
-            # Weights are computed on normalized paths so the policy sees scale-equalized features.
-            paths_for_policy = {k: last_ln(v) for k, v in paths.items()}
-        else:
-            paths_for_policy = paths
-
+        
         if self.weight_policy is not None:
-            weights = self.weight_policy.compute_weights(paths_for_policy, self.text_features_for_policy)
-            s = PathWeightPolicy.weighted_sum(paths_for_policy, weights)
+            weights = self.weight_policy.compute_weights(paths, self.text_features_for_policy, cls_attn=cls_attn_map)
+            s = PathWeightPolicy.weighted_sum(paths, weights)
         elif self.active_paths is None:
             s = sum(paths_for_policy.values())
         else:
             active_vals = [v for k, v in paths_for_policy.items() if k in self.active_paths]
             s = sum(active_vals) if active_vals else torch.zeros_like(x)
-
-        if self.path_ln_normalize:
-            s = last_ln(s)
-
+        
         for blk in self.transformer.resblocks[-1:]:
             if clip_type == 'vanilla':
                 x = blk(s)
@@ -636,10 +680,15 @@ class VisionTransformer(nn.Module):
         else:
             q_p, k_p, v_p = q[:, 1:, :], k[:, 1:, :], v[:, 1:, :]
 
+            attn_weights=None
+
             if clip_type == 'ClearCLIP':
                 attn_scores = torch.bmm(q_p, q_p.transpose(1, 2)) * scale
             elif clip_type == 'SCLIP':
-                attn_scores = (torch.bmm(q_p, q_p.transpose(1, 2)) + torch.bmm(k_p, k_p.transpose(1, 2))) * scale
+                q_attn = torch.bmm(q_p, q_p.transpose(1, 2)) * scale
+                k_attn = torch.bmm(k_p, k_p.transpose(1, 2)) * scale
+                attn_weights = F.softmax(q_attn, dim=-1) + F.softmax(k_attn, dim=-1)
+                    
             elif clip_type == 'MaskCLIP':
                 L = q_p.shape[1]
                 attn_scores = torch.full((L, L), float('-inf'), dtype=q_p.dtype, device=q_p.device)
@@ -648,7 +697,8 @@ class VisionTransformer(nn.Module):
             else:
                 raise ValueError(f"Unknown clip_type: {clip_type}")
 
-            attn_weights = F.softmax(attn_scores, dim=-1)
+            if attn_weights is None:
+                attn_weights = F.softmax(attn_scores, dim=-1)
             v = v_p
 
         attn_output = torch.bmm(attn_weights, v)

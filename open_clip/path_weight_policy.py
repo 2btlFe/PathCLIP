@@ -24,9 +24,11 @@ def _get_path_keys(n_layers=11):
         keys += [f'Layer_{i}_attn', f'Layer_{i}_ffn']
     return keys
 
+import ipdb
+
 
 class PathWeightPolicy:
-    POLICIES = ['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance', 'attn_boost_ffn_cut', 'multi_layer_fusion', 'measured_boost', 'locality_semantic_gap', 'multi_layer_fusion_lsg', 'dual_stream']
+    POLICIES = ['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance', 'attn_boost_ffn_cut', 'multi_layer_fusion', 'measured_boost', 'locality_semantic_gap', 'multi_layer_fusion_lsg', 'dual_stream', 'cls_attn_routing']
 
     def __init__(self, policy='uniform', n_layers=11, **kwargs):
         assert policy in self.POLICIES, f"Unknown policy: {policy}. Choose from {self.POLICIES}"
@@ -68,16 +70,18 @@ class PathWeightPolicy:
         w = F.softmax(vals, dim=0) * len(keys)
         self._ablation_weights = {k: w[i].item() for i, k in enumerate(keys)}
 
-    def compute_weights(self, paths, text_features=None):
+    def compute_weights(self, paths, text_features=None, cls_attn=None):
         """Compute per-path weights.
 
         Args:
-            paths: OrderedDict {name: tensor(B, N, C)}
+            paths: OrderedDict {name: tensor(L, B, D)}  -- LND format from VisionTransformer
             text_features: tensor(num_queries, D) or None
+            cls_attn: tensor(B, N_patches) or None  -- CLS attention map for cls_attn_routing
 
         Returns:
-            dict {name: float | tensor(B, N)}
+            dict {name: float | tensor(B,) | tensor(B, N)}
         """
+
         if self.policy == 'uniform':
             return {k: 1.0 for k in paths}
         elif self.policy == 'bell':
@@ -106,22 +110,33 @@ class PathWeightPolicy:
             return self._multi_layer_fusion_lsg(paths)
         elif self.policy == 'dual_stream':
             return self._dual_stream(paths)
+        elif self.policy == 'cls_attn_routing':
+            return self._cls_attn_routing(paths, cls_attn)
 
     @staticmethod
     def weighted_sum(paths, weights):
         """Weighted sum over path contributions.
 
+        Paths are in (L, B, D) format (LND) as produced by VisionTransformer.
         Handles scalar, (B,) per-image, and (B, N) per-patch tensor weights.
+        For per-patch (B, N) weights, N must equal L-1 (patch tokens, CLS excluded);
+        the CLS token automatically receives weight=1.0.
         Does NOT normalise so scale is preserved.
         """
         result = None
         for k, delta in paths.items():
             w = weights.get(k, 1.0)
             if isinstance(w, torch.Tensor):
-                if w.dim() == 1:          # (B,) per-image → broadcast to (B, 1, 1)
-                    weighted = delta * w.view(-1, 1, 1).to(delta.dtype)
-                else:                     # (B, N) per-patch → broadcast to (B, N, 1)
-                    weighted = delta * w.unsqueeze(-1).to(delta.dtype)
+                if w.dim() == 1:          # (B,) per-image
+                    # delta: (L, B, D) → broadcast (1, B, 1)
+                    weighted = delta * w.unsqueeze(0).unsqueeze(-1).to(delta.dtype)
+                else:                     # (B, N) per-patch
+                    # delta: (L, B, D), L = N_patches + 1 (includes CLS at index 0)
+                    # Prepend 1.0 for CLS → (B, L) → permute to (L, B) → unsqueeze → (L, B, 1)
+                    B_sz, N = w.shape
+                    cls_w = torch.ones(B_sz, 1, device=w.device, dtype=w.dtype)
+                    w_full = torch.cat([cls_w, w], dim=1)          # (B, L)
+                    weighted = delta * w_full.permute(1, 0).unsqueeze(-1).to(delta.dtype)
             else:
                 weighted = delta * w
             result = weighted if result is None else result + weighted
@@ -271,10 +286,16 @@ class PathWeightPolicy:
                                early-ffn suppression, layered on top of fusion).
           ffn_early_cut_end  : depth (0-1) where the ffn_early_cut ramp recovers.
           attn_region, attn_region_scale : multiply ONLY attn paths whose layer index
-                               falls in 'early'|'mid'|'late' (n_layers split into three
-                               roughly-equal thirds) by attn_region_scale. Lets a single
-                               depth band be nudged instead of scaling all attn paths
-                               uniformly (attn_scale).
+                               falls in 'early'|'mid'|'late'|'midlate'|'verylate'|'verylate3'
+                               by attn_region_scale. 'verylate'/'verylate3' are the last
+                               2/3 layers only -- since the depth-shape weight here never
+                               actually reaches its post-window c_j=0 floor (end_layer
+                               exceeds the last real layer index), a region_scale on
+                               early/mid/late/midlate can only shrink an already->1.0
+                               boost, never push it below the uniform baseline. A small
+                               verylate/verylate3 scale (e.g. 0.15-0.3) is the one that
+                               actually drives the LAST layers' attn weight below 1.0 --
+                               i.e. true suppression, not just a smaller boost.
           ffn_region, ffn_region_scale   : same, for ffn paths only.
           global_scale       : final multiplier applied to every weight.
         """
@@ -283,7 +304,9 @@ class PathWeightPolicy:
             early_hi = int(round(third)) - 1
             mid_hi = int(round(2 * third)) - 1
             return {'early': (0, early_hi), 'mid': (early_hi + 1, mid_hi), 'late': (mid_hi + 1, n_layers - 1),
-                    'midlate': (early_hi + 1, n_layers - 1)}
+                    'midlate': (early_hi + 1, n_layers - 1),
+                    'verylate': (max(n_layers - 2, mid_hi + 1), n_layers - 1),
+                    'verylate3': (max(n_layers - 3, mid_hi + 1), n_layers - 1)}
 
         ms_default = self.kwargs.get('start_layer', 3)
         me_default = self.kwargs.get('end_layer', 10)
@@ -662,122 +685,171 @@ class PathWeightPolicy:
                 weights[k] = base
         return weights
 
-    def _dual_stream(self, paths):
-        """Attn and FFN have completely independent depth profiles, each described by
-        a window shape plus an optional tail suppression.
+    def _cls_attn_routing(self, paths, cls_attn):
+        """Per-patch path suppression guided by mid-layer CLS attention.
 
-        Weight formula per layer j:
-            attn_j = (1 + window_coeff(j, attn_start, attn_end))
-                     * (attn_tail_scale  if j >= attn_tail_start  else 1.0)
-            ffn_j  = (1 + window_coeff(j, ffn_start,  ffn_end))
-                     * (ffn_tail_scale   if j >= ffn_tail_start   else 1.0)
+        Uses CLS attention at a specified layer to identify object vs background
+        patches, then applies per-patch scaling to late paths.
 
-        Window formula (same as _multi_layer_fusion additive mode):
-            c_j = (end - start)   if j <= start   ← plateau
-            c_j = (end - j)       if start < j < end  ← linear ramp down
-            c_j = 0               if j >= end
+        Direction:
+          scale(i) = 1 - (1 - car_alpha) * attn_norm[i]
+          → high attn_norm (object patch):      scale ≈ car_alpha  (suppressed)
+          → low  attn_norm (background patch):  scale ≈ 1.0        (kept)
 
-        With start=6, end=11 this gives the "window_late" shape:
-            j=0-6: 6.0,  j=7: 5.0,  j=8: 4.0,  j=9: 3.0,  j=10: 2.0
+        car_target controls WHICH path type gets the per-patch routing:
+          'attn' (default) : suppress late ATTN for object patches
+                             → reduces global mixing, keeps local features for objects
+          'ffn'            : suppress late FFN for object patches
+                             → reduces semantic smoothing, emphasises locality for objects
+                             → background keeps late FFN (global semantic context)
+          'both'           : suppress BOTH late attn and late FFN for object patches
 
-        Tail suppression multiplies layers from attn_tail_start onward by
-        attn_tail_scale. Setting attn_tail_start=4, attn_tail_scale=0.80
-        exactly reproduces the attn_midlate_20 weight profile (best joint
-        result to date: VOC=63.56, City=41.88).
+        Base shape: window_late (start=6, end=11, additive=True).
+        Falls back to window_late scalar weights if cls_attn is None.
 
-        Parameters (passed via kwargs / CLI):
-            attn_start_layer  (int,   default 6)   : attn window start (ms)
-            attn_end_layer    (int,   default 11)   : attn window end   (me)
-            attn_tail_start   (int,   default n_layers=no suppress) : layer from which tail suppression begins
-            attn_tail_scale   (float, default 1.0)                  : multiplier for j >= attn_tail_start
-            attn_head_end     (int,   default 0=no suppress)        : layer up to which head suppression applies (j < attn_head_end)
-            attn_head_scale   (float, default 1.0)                  : multiplier for j < attn_head_end
-            ffn_start_layer   (int,   default 6)
-            ffn_end_layer     (int,   default 11)
-            ffn_tail_start    (int,   default n_layers=no suppress)
-            ffn_tail_scale    (float, default 1.0)
-            ffn_head_end      (int,   default 0=no suppress)        : layer up to which early FFN suppression applies (j < ffn_head_end)
-            ffn_head_scale    (float, default 1.0)                  : multiplier for j < ffn_head_end
-            attn_last_scale   (float, default 1.0)                  : extra multiplier applied ONLY to j == n_layers-1 attn (stacks on top of tail_scale)
-            ffn_last_scale    (float, default 1.0)                  : same for ffn last layer
-            attn_ramp_start   (int,   default None=use window mode) : if set, replaces attn window+tail with a linear ramp:
-                                                                        j < ramp_start  → attn_plateau_weight
-                                                                        j in [ramp_start, n-1] → linearly from attn_ramp_hi to attn_ramp_lo
-            attn_plateau_weight (float, default 6.0)
-            attn_ramp_hi      (float, default 4.8) : attn weight at j = attn_ramp_start
-            attn_ramp_lo      (float, default 0.3) : attn weight at j = n_layers-1
-            conv_weight       (float, default 1 + ffn_end - ffn_start)
+        Params:
+          car_attn_layer : layer to extract CLS attention from (default 6)
+          car_late_start : first layer index to apply per-patch routing (default 8)
+          car_alpha      : suppression factor for pure-object patches (default 0.3)
+          car_target     : 'attn' | 'ffn' | 'both' (default 'attn')
+          car_wl_start   : window_late start for base weights (default 6)
+          car_wl_end     : window_late end for base weights (default 11)
         """
-        n = self.n_layers
-        _attn_ms = self.kwargs.get('attn_start_layer'); attn_ms = 6  if _attn_ms is None else int(_attn_ms)
-        _attn_me = self.kwargs.get('attn_end_layer');   attn_me = 11 if _attn_me is None else int(_attn_me)
-        _ats = self.kwargs.get('attn_tail_start'); attn_tail_start = n if _ats is None else int(_ats)
-        attn_tail_scale = float(self.kwargs.get('attn_tail_scale', 1.0))
-        _ahe = self.kwargs.get('attn_head_end');   attn_head_end   = 0 if _ahe is None else int(_ahe)
-        attn_head_scale = float(self.kwargs.get('attn_head_scale', 1.0))
-        attn_last_scale = float(self.kwargs.get('attn_last_scale', 1.0))
+        if cls_attn is None:
+            # Fallback: plain window_late scalar weights
+            n = self.n_layers
+            wl_start = self.kwargs.get('car_wl_start', 6)
+            wl_end   = self.kwargs.get('car_wl_end',   11)
+            window = wl_end - wl_start
+            weights = {}
+            for k in paths:
+                if k == 'conv':
+                    weights[k] = 1.0 + window
+                else:
+                    j = int(k.split('_')[1])
+                    c_j = window if j <= wl_start else (wl_end - j if j < wl_end else 0)
+                    weights[k] = 1.0 + c_j
+            return weights
 
-        _ffn_ms = self.kwargs.get('ffn_start_layer');   ffn_ms  = 6  if _ffn_ms is None else int(_ffn_ms)
-        _ffn_me = self.kwargs.get('ffn_end_layer');     ffn_me  = 11 if _ffn_me is None else int(_ffn_me)
-        _fts = self.kwargs.get('ffn_tail_start');  ffn_tail_start  = n if _fts is None else int(_fts)
-        ffn_tail_scale  = float(self.kwargs.get('ffn_tail_scale',  1.0))
-        _fhe = self.kwargs.get('ffn_head_end');    ffn_head_end    = 0 if _fhe is None else int(_fhe)
-        ffn_head_scale  = float(self.kwargs.get('ffn_head_scale',  1.0))
-        ffn_last_scale  = float(self.kwargs.get('ffn_last_scale',  1.0))
+        late_start = self.kwargs.get('car_late_start', 8)
+        alpha      = self.kwargs.get('car_alpha',      0.3)
+        target     = self.kwargs.get('car_target',     'attn')  # 'attn'|'ffn'|'both'
+        wl_start   = self.kwargs.get('car_wl_start',   6)
+        wl_end     = self.kwargs.get('car_wl_end',     11)
+        window = wl_end - wl_start
 
-        # Linear ramp mode for attn: plateau → linear decrease to near-zero.
-        # Completely replaces window+tail logic when attn_ramp_start is set.
-        _arp = self.kwargs.get('attn_ramp_start')
-        attn_ramp_start = None if _arp is None else int(_arp)
-        attn_plateau_weight = float(self.kwargs.get('attn_plateau_weight', 6.0))
-        attn_ramp_hi = float(self.kwargs.get('attn_ramp_hi', 4.8))
-        attn_ramp_lo = float(self.kwargs.get('attn_ramp_lo', 0.3))
+        # Normalise CLS attention to [0, 1] per image.
+        # cls_attn: (B, N_patches) — softmax attention weights
+        #
+        # Problem with min-max: CLS attention is highly skewed (power-law like).
+        # Only ~1% of patches sit above 0.5 after min-max → avg_scale ≈ 0.97 ≈ no suppression.
+        #
+        # Supported normalizations (car_normalize kwarg):
+        #   'rank'     (default): rank percentile — always spreads uniformly over [0,1],
+        #                         50% of patches get meaningful suppression each image.
+        #   'relative' : attn / mean, clamped at car_norm_clip (default 3.0) × mean.
+        #                More natural but depends on distribution sharpness.
+        #   'minmax'   : original min-max (mostly ineffective due to skew).
+        car_normalize = self.kwargs.get('car_normalize', 'rank')
+        B_sz, N = cls_attn.shape
 
-        # ds_conv_weight overrides; fall back to ffn window height (matches mlf convention).
-        # Deliberately NOT using 'conv_weight' kwarg — that defaults to 1.0 in eval.py's
-        # argparse and would silently override our desired 6.0 default.
-        _dcw = self.kwargs.get('ds_conv_weight')
-        conv_w = (1.0 + (ffn_me - ffn_ms)) if _dcw is None else float(_dcw)
+        if car_normalize == 'binary':
+            # Oracle mode: mask is already 0/1 (GT object mask), use as-is
+            attn_norm = cls_attn.to(cls_attn.dtype)
+        elif car_normalize == 'rank':
+            # Rank each patch within its image: 0 = lowest CLS attn, N-1 = highest
+            ranks = cls_attn.argsort(dim=-1).argsort(dim=-1).float()  # (B, N)
+            attn_norm = (ranks / max(N - 1, 1)).to(cls_attn.dtype)    # ∈ [0, 1]
+        elif car_normalize == 'relative':
+            mean_attn = cls_attn.mean(dim=-1, keepdim=True)            # (B, 1)
+            clamp_val = self.kwargs.get('car_norm_clip', 3.0)
+            attn_rel  = cls_attn / (mean_attn + 1e-8)                  # relative attention
+            attn_norm = (attn_rel.clamp(max=clamp_val) / clamp_val).to(cls_attn.dtype)
+        else:  # 'minmax'
+            attn_min   = cls_attn.min(dim=-1, keepdim=True).values
+            attn_max   = cls_attn.max(dim=-1, keepdim=True).values
+            attn_range = attn_max - attn_min
+            attn_norm  = torch.where(
+                attn_range > 1e-4,
+                (cls_attn - attn_min) / attn_range,
+                torch.zeros_like(cls_attn),
+            ).to(cls_attn.dtype)
 
-        def window_coeff(j, ms, me):
-            if j <= ms:
-                return me - ms
-            elif j < me:
-                return me - j
-            else:
-                return 0
-
-        def attn_ramp_weight(j):
-            if j < attn_ramp_start:
-                return attn_plateau_weight
-            span = max(1, n - 1 - attn_ramp_start)
-            t = (j - attn_ramp_start) / span
-            return attn_ramp_hi + (attn_ramp_lo - attn_ramp_hi) * t
+        # Per-patch suppression scale: lerp(1.0, alpha, attn_norm)
+        per_patch_scale = 1.0 - (1.0 - alpha) * attn_norm  # (B, N), ∈ [alpha, 1]
 
         weights = {}
         for k in paths:
             if k == 'conv':
-                weights[k] = conv_w
+                weights[k] = float(1.0 + window)
+                continue
+            j = int(k.split('_')[1])
+            c_j = window if j <= wl_start else (wl_end - j if j < wl_end else 0)
+            base = float(1.0 + c_j)
+            is_attn = k.endswith('_attn')
+            is_ffn  = k.endswith('_ffn')
+
+            route_this = (
+                (is_attn and target in ('attn', 'both')) or
+                (is_ffn  and target in ('ffn',  'both'))
+            )
+            if route_this and j >= late_start:
+                weights[k] = base * per_patch_scale   # (B, N) tensor
             else:
-                j = int(k.split('_')[1])
-                if k.endswith('_attn'):
-                    if attn_ramp_start is not None:
-                        w = attn_ramp_weight(j)
-                    else:
-                        w = 1.0 + window_coeff(j, attn_ms, attn_me)
-                        if j >= attn_tail_start:
-                            w *= attn_tail_scale
-                        if j < attn_head_end:
-                            w *= attn_head_scale
-                        if j == n - 1:
-                            w *= attn_last_scale
-                else:
-                    w = 1.0 + window_coeff(j, ffn_ms, ffn_me)
-                    if j >= ffn_tail_start:
-                        w *= ffn_tail_scale
-                    if j < ffn_head_end:
-                        w *= ffn_head_scale
-                    if j == n - 1:
-                        w *= ffn_last_scale
-                weights[k] = float(w)
+                weights[k] = base                     # scalar
+        return weights
+
+    def _dual_stream(self, paths):
+        """Dual-stream weighting: attn and ffn follow independent depth profiles.
+
+        Motivated by the experimental finding that in CLIP ViT's last layers:
+          - attn paths: noisy global attention → actively harmful for dense prediction
+                        → suppress BELOW the uniform 1.0 baseline in the final layers
+          - ffn  paths: critical text-aligned semantic projection → preserve full boost
+
+        attn stream: telescoping window [ds_attn_start, ds_attn_end), then
+                     hard-suppresses the LAST ds_attn_tail layers by ds_attn_tail_scale,
+                     pushing their weights below 1.0 (genuine cancellation, not just
+                     reduced boost). E.g. with defaults (tail=2, scale=0.15) and
+                     window_late base: layer9=0.45, layer10=0.30 -- well below 1.0.
+        ffn  stream: independent window [ds_ffn_start, ds_ffn_end), no tail cut.
+                     By default mirrors window_late; can be widened/shifted independently.
+        conv path:   average of the two window magnitudes (consistent with multi_layer_fusion).
+
+        Key params:
+          ds_attn_start / ds_attn_end  : attn window [default: 6 / 11 = window_late]
+          ds_ffn_start  / ds_ffn_end   : ffn  window [default: 6 / 11 = window_late]
+          ds_attn_tail       : last N attn layers to suppress below baseline [default: 2]
+          ds_attn_tail_scale : suppression multiplier for those tail layers [default: 0.15]
+          ds_attn_mid_scale  : additional scale for mid→late attn layers (not in tail)
+                               applied from layer int(n/3) onward [default: 1.0 = off]
+        """
+        n = self.n_layers
+        a_start = self.kwargs.get('ds_attn_start', 6)
+        a_end   = self.kwargs.get('ds_attn_end',   11)
+        f_start = self.kwargs.get('ds_ffn_start',  6)
+        f_end   = self.kwargs.get('ds_ffn_end',    11)
+        tail       = self.kwargs.get('ds_attn_tail',       2)
+        tail_scale = self.kwargs.get('ds_attn_tail_scale', 0.15)
+        mid_scale  = self.kwargs.get('ds_attn_mid_scale',  1.0)
+        mid_start  = self.kwargs.get('ds_attn_mid_start',  int(round(n / 3.0)))
+
+        a_win = a_end - a_start
+        f_win = f_end - f_start
+
+        weights = {}
+        for k in paths:
+            if k == 'conv':
+                weights[k] = 1.0 + (a_win + f_win) / 2.0
+                continue
+            j       = int(k.split('_')[1])
+            is_attn = k.endswith('_attn')
+            ms, me, win = (a_start, a_end, a_win) if is_attn else (f_start, f_end, f_win)
+            c_j = win if j <= ms else (me - j if j < me else 0)
+            w   = 1.0 + c_j
+            if is_attn and j >= n - tail:
+                w *= tail_scale
+            elif is_attn and j >= mid_start:
+                w *= mid_scale
+            weights[k] = w
         return weights

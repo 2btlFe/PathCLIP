@@ -1,0 +1,8 @@
+cfg_context60
+aAcc: 53.18
+mIoU: 37.01
+mAcc: 54.34
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset

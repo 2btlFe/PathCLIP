@@ -30,13 +30,11 @@ def parse_args():
     parser.add_argument('--local_rank', '--local-rank', type=int, default=0)
     parser.add_argument('--active-paths', type=str, default=None,
                         help='Comma-separated path keys to use (e.g. conv,Layer_0_attn). Default: all paths.')
-    parser.add_argument('--attn-type', type=str, default=None, choices=['proxyclip', 'csa', 'plain'],
-                        help='Attention type: proxyclip (VFM-guided), csa (Q·Qᵀ+K·Kᵀ), or plain (standard forward, spatial tokens).')
-    parser.add_argument('--path-ln-normalize', action='store_true',
-                        help='Normalize each path delta with the last block LN before weighted sum, then re-normalize. '
-                             'Equalizes per-path L1 norms so late-layer high-magnitude paths do not dominate.')
+    parser.add_argument('--attn-type', type=str, default=None,
+                        choices=['proxyclip', 'csa', 'plain', 'clearclip', 'sclip', 'maskedclip'],
+                        help='Attention type for the last ViT layer.')
     parser.add_argument('--weight-policy', type=str, default=None,
-                        choices=['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance', 'attn_boost_ffn_cut', 'multi_layer_fusion', 'measured_boost', 'locality_semantic_gap', 'multi_layer_fusion_lsg', 'dual_stream'],
+                        choices=['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance', 'attn_boost_ffn_cut', 'multi_layer_fusion', 'measured_boost', 'locality_semantic_gap', 'multi_layer_fusion_lsg', 'dual_stream', 'cls_attn_routing'],
                         help='Path weighting policy.')
     parser.add_argument('--ablation-dir', type=str, default=None,
                         help='Ablation results dir for --weight-policy ablation.')
@@ -104,11 +102,11 @@ def parse_args():
                         help='MultiLayerFusion: multiplier on ffn at depth 0, ramping to 1.0 by --ffn-early-cut-end. Default 1.0 (no cut).')
     parser.add_argument('--ffn-early-cut-end', type=float, default=0.35,
                         help='MultiLayerFusion: depth where the ffn-early-cut ramp recovers to 1.0. Default 0.35.')
-    parser.add_argument('--attn-region', type=str, default=None, choices=['early', 'mid', 'late', 'midlate'],
+    parser.add_argument('--attn-region', type=str, default=None, choices=['early', 'mid', 'late', 'midlate', 'verylate', 'verylate3'],
                         help='MultiLayerFusion: depth band (n_layers split into thirds) where --attn-region-scale is applied to attn paths only.')
     parser.add_argument('--attn-region-scale', type=float, default=1.0,
                         help='MultiLayerFusion: multiplier applied to attn paths within --attn-region. Default 1.0.')
-    parser.add_argument('--ffn-region', type=str, default=None, choices=['early', 'mid', 'late', 'midlate'],
+    parser.add_argument('--ffn-region', type=str, default=None, choices=['early', 'mid', 'late', 'midlate', 'verylate', 'verylate3'],
                         help='MultiLayerFusion: depth band where --ffn-region-scale is applied to ffn paths only.')
     parser.add_argument('--ffn-region-scale', type=float, default=1.0,
                         help='MultiLayerFusion: multiplier applied to ffn paths within --ffn-region. Default 1.0.')
@@ -163,7 +161,47 @@ def parse_args():
                         help='LocalitySemanticGap: peak per-patch boost magnitude for attn paths. Default 1.0.')
     parser.add_argument('--lsg-kappa-ffn', type=float, default=1.0,
                         help='LocalitySemanticGap: peak per-patch boost magnitude for ffn paths. Default 1.0.')
+    # dual_stream args
+    parser.add_argument('--ds-attn-start', type=int, default=6,
+                        help='DualStream: attn window start layer (default 6).')
+    parser.add_argument('--ds-attn-end', type=int, default=11,
+                        help='DualStream: attn window end layer (default 11).')
+    parser.add_argument('--ds-ffn-start', type=int, default=6,
+                        help='DualStream: ffn window start layer (default 6).')
+    parser.add_argument('--ds-ffn-end', type=int, default=11,
+                        help='DualStream: ffn window end layer (default 11).')
+    parser.add_argument('--ds-attn-tail', type=int, default=2,
+                        help='DualStream: last N attn layers to suppress below baseline (default 2).')
+    parser.add_argument('--ds-attn-tail-scale', type=float, default=0.15,
+                        help='DualStream: suppression multiplier for attn tail layers (default 0.15).')
+    parser.add_argument('--ds-attn-mid-scale', type=float, default=1.0,
+                        help='DualStream: scale for mid→late attn layers (layers mid_start..n-tail-1). default 1.0=off.')
+    parser.add_argument('--ds-attn-mid-start', type=int, default=None,
+                        help='DualStream: first layer index for mid-scale region (default: int(n_layers/3)).')
     # measured_boost args
+    # cls_attn_routing args
+    parser.add_argument('--car-attn-layer', type=int, default=6,
+                        help='ClsAttnRouting: layer index to extract CLS attention from (default 6).')
+    parser.add_argument('--car-late-start', type=int, default=8,
+                        help='ClsAttnRouting: first attn layer to apply per-patch routing (default 8).')
+    parser.add_argument('--car-alpha', type=float, default=0.3,
+                        help='ClsAttnRouting: suppression factor for pure-object patches (default 0.3). Background patches get weight=base, object patches get weight=base*alpha.')
+    parser.add_argument('--car-wl-start', type=int, default=6,
+                        help='ClsAttnRouting: window_late start for base weights (default 6).')
+    parser.add_argument('--car-wl-end', type=int, default=11,
+                        help='ClsAttnRouting: window_late end for base weights (default 11).')
+    parser.add_argument('--car-target', type=str, default='attn', choices=['attn', 'ffn', 'both'],
+                        help='ClsAttnRouting: which path type to apply per-patch scaling to. attn=suppress late attn for objects, ffn=suppress late FFN for objects (default attn).')
+    parser.add_argument('--car-oracle', action='store_true',
+                        help='ClsAttnRouting: use GT seg mask as oracle object/background signal instead of CLS attention. Forces car_normalize=binary.')
+    parser.add_argument('--text-active-paths', type=str, default=None,
+                        help='Text path ablation: comma-separated path keys to include, e.g. "embed,Layer_0_attn,Layer_0_ffn". None = all paths (default).')
+    parser.add_argument('--text-ffn-decay', action='store_true',
+                        help='Exp E: gradually reduce late FFN weights in text encoder.')
+    parser.add_argument('--text-ffn-decay-start', type=int, default=8,
+                        help='Layer index where text FFN decay begins (default 8).')
+    parser.add_argument('--text-ffn-decay-min', type=float, default=0.2,
+                        help='Minimum FFN weight at the last layer (default 0.2).')
     parser.add_argument('--measured-k-attn', type=float, default=1.0,
                         help='MeasuredBoost: max additive boost for attn paths (scaled by normalized locality_ap). Default 1.0.')
     parser.add_argument('--measured-k-ffn', type=float, default=1.0,
@@ -276,6 +314,21 @@ def main():
                                   spatial_variance_boost=args.spatial_variance_boost,
                                   lsg_kappa_attn=args.lsg_kappa_attn,
                                   lsg_kappa_ffn=args.lsg_kappa_ffn,
+                                  ds_attn_start=args.ds_attn_start,
+                                  ds_attn_end=args.ds_attn_end,
+                                  ds_ffn_start=args.ds_ffn_start,
+                                  ds_ffn_end=args.ds_ffn_end,
+                                  ds_attn_tail=args.ds_attn_tail,
+                                  ds_attn_tail_scale=args.ds_attn_tail_scale,
+                                  ds_attn_mid_scale=args.ds_attn_mid_scale,
+                                  **({'ds_attn_mid_start': args.ds_attn_mid_start} if args.ds_attn_mid_start is not None else {}),
+                                  car_attn_layer=args.car_attn_layer,
+                                  car_late_start=args.car_late_start,
+                                  car_alpha=args.car_alpha,
+                                  car_wl_start=args.car_wl_start,
+                                  car_wl_end=args.car_wl_end,
+                                  car_target=args.car_target,
+                                  car_normalize='binary' if args.car_oracle else 'rank',
                                   measured_k_attn=args.measured_k_attn,
                                   measured_k_ffn=args.measured_k_ffn,
                                   metrics_path=args.metrics_path)
@@ -297,8 +350,20 @@ def main():
                     _b = head.bias.float().detach() if head.bias is not None else None
                     policy.proj_fn = lambda x, w=_w, b=_b: (x.float() @ w.t() + b) if b is not None else (x.float() @ w.t())
         visual.weight_policy = policy
-    if args.path_ln_normalize:
-        runner.model.clip.visual.path_ln_normalize = True
+        # Oracle mode: flag the segmentor to inject GT masks during predict()
+        if args.car_oracle:
+            runner.model.oracle_routing = True
+
+    # Text path ablation: recompute query_features with selected paths
+    if args.text_active_paths is not None:
+        active_paths = [p.strip() for p in args.text_active_paths.split(',')]
+        runner.model.set_text_active_paths(active_paths)
+    elif args.text_ffn_decay:
+        runner.model.set_text_ffn_decay_weights(
+            decay_start=args.text_ffn_decay_start,
+            min_weight=args.text_ffn_decay_min,
+        )
+
     results = runner.test()
 
     results.update({'Model': cfg.model.model_type,

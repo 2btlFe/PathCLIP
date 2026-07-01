@@ -221,3 +221,39 @@ after_run:
 2026/06/23 09:26:59 - mmengine - INFO - Iter(test) [ 900/1449]    eta: 0:01:16  time: 0.1459  data_time: 0.0015  memory: 1385  
 2026/06/23 09:27:06 - mmengine - INFO - Iter(test) [ 950/1449]    eta: 0:01:09  time: 0.1457  data_time: 0.0015  memory: 1557  
 2026/06/23 09:27:13 - mmengine - INFO - Iter(test) [1000/1449]    eta: 0:01:02  time: 0.1411  data_time: 0.0015  memory: 1497  
+2026/06/23 09:27:20 - mmengine - INFO - Iter(test) [1050/1449]    eta: 0:00:55  time: 0.1317  data_time: 0.0016  memory: 1420  
+2026/06/23 09:27:26 - mmengine - INFO - Iter(test) [1100/1449]    eta: 0:00:48  time: 0.1502  data_time: 0.0015  memory: 1717  
+2026/06/23 09:27:33 - mmengine - INFO - Iter(test) [1150/1449]    eta: 0:00:41  time: 0.1364  data_time: 0.0015  memory: 1601  
+2026/06/23 09:27:40 - mmengine - INFO - Iter(test) [1200/1449]    eta: 0:00:34  time: 0.1412  data_time: 0.0015  memory: 1601  
+2026/06/23 09:27:47 - mmengine - INFO - Iter(test) [1250/1449]    eta: 0:00:27  time: 0.1282  data_time: 0.0015  memory: 1520  
+2026/06/23 09:27:54 - mmengine - INFO - Iter(test) [1300/1449]    eta: 0:00:20  time: 0.1288  data_time: 0.0015  memory: 1346  
+2026/06/23 09:28:01 - mmengine - INFO - Iter(test) [1350/1449]    eta: 0:00:13  time: 0.1417  data_time: 0.0014  memory: 1601  
+2026/06/23 09:28:07 - mmengine - INFO - Iter(test) [1400/1449]    eta: 0:00:06  time: 0.1294  data_time: 0.0014  memory: 1601  
+2026/06/23 09:28:14 - mmengine - INFO - per class results:
+2026/06/23 09:28:14 - mmengine - INFO - 
++-------------+-------+-------+
+|    Class    |  IoU  |  Acc  |
++-------------+-------+-------+
+|  background | 86.12 | 96.05 |
+|  aeroplane  | 60.72 | 69.01 |
+|   bicycle   | 44.64 | 89.88 |
+|     bird    | 83.51 | 87.62 |
+|     boat    | 58.68 | 64.67 |
+|    bottle   | 61.11 | 73.85 |
+|     bus     | 80.05 | 88.36 |
+|     car     | 73.76 | 94.05 |
+|     cat     | 88.01 | 90.59 |
+|    chair    | 39.29 |  51.5 |
+|     cow     | 85.16 | 88.41 |
+| diningtable | 53.11 | 71.06 |
+|     dog     | 79.74 |  81.3 |
+|    horse    | 82.74 | 90.65 |
+|  motorbike  | 68.89 | 74.77 |
+|    person   |  5.52 |  5.52 |
+| pottedplant | 45.21 |  76.2 |
+|    sheep    | 82.63 | 94.39 |
+|     sofa    | 57.94 | 82.37 |
+|    train    | 70.05 | 82.87 |
+|  tvmonitor  | 17.52 | 18.42 |
++-------------+-------+-------+
+2026/06/23 09:28:14 - mmengine - INFO - Iter(test) [1449/1449]    aAcc: 87.8600  mIoU: 63.0700  mAcc: 74.8400  data_time: 0.0017  time: 0.1377
