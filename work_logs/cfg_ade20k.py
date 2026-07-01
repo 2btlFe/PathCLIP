@@ -6,7 +6,7 @@ default_hooks = dict(
     param_scheduler=dict(type='ParamSchedulerHook'),
     sampler_seed=dict(type='DistSamplerSeedHook'),
     timer=dict(type='IterTimerHook'),
-    visualization=dict(interval=1, type='SegVisualizationHook'))
+    visualization=dict(interval=5, type='SegVisualizationHook'))
 default_scope = 'mmseg'
 env_cfg = dict(
     cudnn_benchmark=True,
@@ -17,14 +17,10 @@ load_from = None
 log_level = 'INFO'
 log_processor = dict(by_epoch=False)
 model = dict(
-    attn_type='clearclip',
     checkpoint=None,
     clip_type='openai',
-    logit_scale=50,
     model_type='ViT-B/16',
-    name_path='./configs/clearclip_config/cls_ade20k.txt',
-    slide_crop=448,
-    slide_stride=224,
+    name_path='./configs/cls_ade20k.txt',
     type='ProxyCLIPSegmentation',
     vfm_model='dino')
 resume = False

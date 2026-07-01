@@ -3838,3 +3838,267 @@ Model: ViT-B/16
 CLIP: openai
 VFM: dino
 Dataset: ADE20KDataset
+cfg_context60
+aAcc: 50.83
+mIoU: 32.56
+mAcc: 52.4
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 59.26
+mIoU: 35.92
+mAcc: 57.42
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 73.71
+mIoU: 33.04
+mAcc: 51.7
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 39.72
+mIoU: 23.89
+mAcc: 42.62
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 75.25
+mIoU: 15.33
+mAcc: 18.48
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_ade20k
+aAcc: 49.44
+mIoU: 20.45
+mAcc: 41.59
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_voc20
+aAcc: 62.02
+mIoU: 45.47
+mAcc: 58.86
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 69.72
+mIoU: 28.36
+mAcc: 41.37
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 49.32
+mIoU: 20.15
+mAcc: 41.72
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_ade20k
+aAcc: 39.36
+mIoU: 11.43
+mAcc: 22.08
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 37.41
+mIoU: 20.03
+mAcc: 28.65
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 51.77
+mIoU: 26.22
+mAcc: 42.62
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 71.65
+mIoU: 8.71
+mAcc: 10.57
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_context60
+aAcc: 50.64
+mIoU: 33.91
+mAcc: 50.58
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_coco_stuff164k
+aAcc: 29.71
+mIoU: 15.64
+mAcc: 26.77
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 75.49
+mIoU: 14.35
+mAcc: 15.96
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 63.89
+mIoU: 46.4
+mAcc: 58.43
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 68.76
+mIoU: 26.61
+mAcc: 39.73
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 37.55
+mIoU: 11.54
+mAcc: 21.58
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 41.49
+mIoU: 22.11
+mAcc: 28.76
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 64.77
+mIoU: 38.51
+mAcc: 61.68
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_context59
+aAcc: 53.91
+mIoU: 28.18
+mAcc: 42.59
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 71.61
+mIoU: 7.08
+mAcc: 8.23
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 34.64
+mIoU: 16.68
+mAcc: 27.37
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_coco_object
+aAcc: 76.52
+mIoU: 36.56
+mAcc: 52.32
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset
+cfg_coco_stuff164k
+aAcc: 45.19
+mIoU: 25.79
+mAcc: 46.75
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOStuffDataset
+cfg_voc21
+aAcc: 86.53
+mIoU: 60.34
+mAcc: 76.24
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_voc20
+aAcc: 91.04
+mIoU: 82.28
+mAcc: 91.41
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset
+cfg_city_scapes
+aAcc: 78.4
+mIoU: 37.69
+mAcc: 61.64
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_ade20k
+aAcc: 50.04
+mIoU: 20.45
+mAcc: 41.69
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset
+cfg_context60
+aAcc: 50.88
+mIoU: 33.94
+mAcc: 50.9
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext60Dataset
+cfg_context59
+aAcc: 64.69
+mIoU: 38.37
+mAcc: 61.57
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalContext59Dataset
+cfg_coco_object
+aAcc: 76.51
+mIoU: 36.84
+mAcc: 52.85
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: COCOObjectDataset

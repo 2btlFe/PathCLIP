@@ -223,3 +223,177 @@ after_run:
 2026/07/01 03:54:20 - mmengine - INFO - Iter(test) [1050/2000]    eta: 0:13:22  time: 0.9085  data_time: 0.0019  memory: 3039  
 2026/07/01 03:55:04 - mmengine - INFO - Iter(test) [1100/2000]    eta: 0:12:41  time: 0.8481  data_time: 0.0019  memory: 2626  
 2026/07/01 03:55:45 - mmengine - INFO - Iter(test) [1150/2000]    eta: 0:11:58  time: 0.8532  data_time: 0.0019  memory: 2622  
+2026/07/01 03:56:31 - mmengine - INFO - Iter(test) [1200/2000]    eta: 0:11:18  time: 0.8925  data_time: 0.0019  memory: 4968  
+2026/07/01 03:57:13 - mmengine - INFO - Iter(test) [1250/2000]    eta: 0:10:35  time: 0.8089  data_time: 0.0019  memory: 2616  
+2026/07/01 03:57:54 - mmengine - INFO - Iter(test) [1300/2000]    eta: 0:09:52  time: 0.8451  data_time: 0.0018  memory: 2605  
+2026/07/01 03:58:38 - mmengine - INFO - Iter(test) [1350/2000]    eta: 0:09:11  time: 0.8586  data_time: 0.0019  memory: 2605  
+2026/07/01 03:59:20 - mmengine - INFO - Iter(test) [1400/2000]    eta: 0:08:28  time: 0.8894  data_time: 0.0018  memory: 2633  
+2026/07/01 03:59:59 - mmengine - INFO - Iter(test) [1450/2000]    eta: 0:07:44  time: 0.8722  data_time: 0.0019  memory: 2633  
+2026/07/01 04:00:42 - mmengine - INFO - Iter(test) [1500/2000]    eta: 0:07:02  time: 0.8695  data_time: 0.0018  memory: 2604  
+2026/07/01 04:01:27 - mmengine - INFO - Iter(test) [1550/2000]    eta: 0:06:21  time: 0.9617  data_time: 0.0019  memory: 2630  
+2026/07/01 04:02:08 - mmengine - INFO - Iter(test) [1600/2000]    eta: 0:05:38  time: 0.8583  data_time: 0.0020  memory: 2227  
+2026/07/01 04:02:50 - mmengine - INFO - Iter(test) [1650/2000]    eta: 0:04:56  time: 0.7843  data_time: 0.0021  memory: 3842  
+2026/07/01 04:03:36 - mmengine - INFO - Iter(test) [1700/2000]    eta: 0:04:14  time: 0.8719  data_time: 0.0020  memory: 2631  
+2026/07/01 04:04:20 - mmengine - INFO - Iter(test) [1750/2000]    eta: 0:03:32  time: 0.8639  data_time: 0.0018  memory: 3018  
+2026/07/01 04:05:01 - mmengine - INFO - Iter(test) [1800/2000]    eta: 0:02:49  time: 0.8792  data_time: 0.0021  memory: 2611  
+2026/07/01 04:05:46 - mmengine - INFO - Iter(test) [1850/2000]    eta: 0:02:07  time: 0.9339  data_time: 0.0021  memory: 2208  
+2026/07/01 04:06:28 - mmengine - INFO - Iter(test) [1900/2000]    eta: 0:01:24  time: 0.8943  data_time: 0.0019  memory: 3030  
+2026/07/01 04:07:12 - mmengine - INFO - Iter(test) [1950/2000]    eta: 0:00:42  time: 0.8925  data_time: 0.0020  memory: 3860  
+2026/07/01 04:07:55 - mmengine - INFO - Iter(test) [2000/2000]    eta: 0:00:00  time: 0.8517  data_time: 0.0018  memory: 3034  
+2026/07/01 04:07:55 - mmengine - INFO - per class results:
+2026/07/01 04:07:55 - mmengine - INFO - 
++---------------------+-------+-------+
+|        Class        |  IoU  |  Acc  |
++---------------------+-------+-------+
+|         wall        |  27.4 | 31.48 |
+|       building      | 16.65 | 17.09 |
+|         sky         | 84.33 | 86.18 |
+|        floor        | 52.23 | 58.73 |
+|         tree        | 59.92 | 84.14 |
+|       ceiling       | 54.92 | 67.81 |
+|         road        | 67.66 | 79.78 |
+|         bed         | 64.85 | 79.83 |
+|      windowpane     | 28.78 | 37.16 |
+|        grass        | 57.81 | 86.67 |
+|       cabinet       |  24.3 | 32.26 |
+|       sidewalk      | 45.17 |  66.3 |
+|        person       | 45.07 | 48.65 |
+|        earth        |  0.14 |  0.14 |
+|         door        | 21.05 | 62.02 |
+|        table        | 26.97 |  43.7 |
+|       mountain      | 32.97 | 39.53 |
+|        plant        | 37.49 | 50.54 |
+|       curtain       | 50.72 | 64.55 |
+|        chair        | 30.02 | 41.39 |
+|         car         | 63.47 | 84.04 |
+|        water        |  8.01 |  9.0  |
+|       painting      | 29.24 | 37.23 |
+|         sofa        |  46.2 | 84.46 |
+|        shelf        |  7.58 |  8.19 |
+|        house        | 10.68 | 57.63 |
+|         sea         | 30.04 | 54.07 |
+|        mirror       | 18.99 | 21.41 |
+|         rug         | 23.59 | 79.74 |
+|        field        | 17.76 | 25.25 |
+|       armchair      | 16.35 | 22.88 |
+|         seat        | 19.94 | 52.83 |
+|        fence        | 29.18 | 47.01 |
+|         desk        | 19.48 | 62.72 |
+|         rock        | 25.51 | 83.36 |
+|       wardrobe      | 12.71 | 31.42 |
+|         lamp        | 31.78 | 66.23 |
+|       bathtub       | 42.04 | 51.63 |
+|       railing       |  4.65 |  5.81 |
+|       cushion       |  5.4  |  5.91 |
+|         base        |  0.0  |  0.0  |
+|         box         |  9.67 | 17.23 |
+|        column       | 24.47 | 41.49 |
+|      signboard      | 10.57 | 12.01 |
+|   chest of drawers  | 18.25 | 26.39 |
+|       counter       |  8.66 | 11.49 |
+|         sand        | 28.53 | 88.64 |
+|         sink        | 19.55 | 38.64 |
+|      skyscraper     | 17.49 | 91.11 |
+|      fireplace      | 52.07 | 74.93 |
+|     refrigerator    | 25.11 | 85.15 |
+|      grandstand     | 15.27 | 17.78 |
+|         path        | 18.04 | 30.31 |
+|        stairs       |  10.9 | 23.93 |
+|        runway       |  42.0 |  44.5 |
+|         case        |  0.0  |  0.0  |
+|      pool table     |  47.0 |  49.0 |
+|        pillow       | 12.15 | 20.15 |
+|     screen door     |  0.06 |  0.11 |
+|       stairway      |  5.45 | 13.21 |
+|        river        | 10.33 | 49.36 |
+|        bridge       |  22.1 | 54.95 |
+|       bookcase      | 23.27 | 65.22 |
+|        blind        |  4.91 |  5.13 |
+|     coffee table    | 22.67 | 25.91 |
+|        toilet       | 17.61 | 94.11 |
+|        flower       |  17.3 | 79.26 |
+|         book        | 23.12 |  31.6 |
+|         hill        |  5.69 | 35.43 |
+|        bench        | 21.23 | 23.66 |
+|      countertop     | 18.39 | 30.11 |
+|        stove        |  8.42 | 10.65 |
+|         palm        | 29.54 | 88.94 |
+|    kitchen island   |  2.24 | 37.81 |
+|       computer      | 52.37 | 65.82 |
+|     swivel chair    |  0.0  |  0.0  |
+|         boat        | 24.42 | 80.45 |
+|         bar         | 17.52 | 42.98 |
+|    arcade machine   | 26.51 | 29.21 |
+|        hovel        |  0.78 | 71.95 |
+|         bus         | 29.78 | 95.37 |
+|        towel        | 35.43 | 75.77 |
+|        light        |  2.9  |  8.63 |
+|        truck        |  8.66 | 55.79 |
+|        tower        | 15.27 | 56.27 |
+|      chandelier     | 43.54 | 80.69 |
+|        awning       |  8.41 | 38.44 |
+|     streetlight     | 14.56 | 30.76 |
+|        booth        |  1.49 |  4.94 |
+| television receiver | 24.79 | 69.18 |
+|       airplane      | 11.99 | 70.27 |
+|      dirt track     |  0.48 |  3.09 |
+|       apparel       |  0.17 |  0.96 |
+|         pole        |  8.77 | 14.79 |
+|         land        |  2.13 | 38.63 |
+|      bannister      |  6.56 |  8.52 |
+|      escalator      | 20.37 | 33.53 |
+|       ottoman       |  0.03 |  0.06 |
+|        bottle       | 23.03 | 33.18 |
+|        buffet       |  0.08 |  0.24 |
+|        poster       | 18.13 | 40.03 |
+|        stage        | 15.42 |  40.4 |
+|         van         |  12.2 | 59.48 |
+|         ship        |  7.77 | 17.56 |
+|       fountain      | 23.41 | 36.73 |
+|    conveyer belt    |  5.23 |  9.23 |
+|        canopy       |  0.18 |  0.33 |
+|        washer       | 45.95 | 48.68 |
+|      plaything      |  5.78 | 20.19 |
+|    swimming pool    | 21.03 | 79.05 |
+|        stool        |  5.14 | 37.49 |
+|        barrel       |  5.24 | 68.82 |
+|        basket       | 20.45 | 30.47 |
+|      waterfall      | 44.33 | 92.57 |
+|         tent        |  36.6 | 98.53 |
+|         bag         | 14.47 |  27.6 |
+|       minibike      | 39.73 | 44.25 |
+|        cradle       | 36.73 | 73.97 |
+|         oven        |  6.96 | 48.59 |
+|         ball        | 19.48 | 78.04 |
+|         food        |  9.47 | 68.22 |
+|         step        |  1.23 | 16.12 |
+|         tank        |  7.63 |  12.2 |
+|      trade name     |  9.47 | 20.14 |
+|      microwave      |  31.2 | 39.66 |
+|         pot         | 10.26 | 14.12 |
+|        animal       | 53.32 | 84.09 |
+|       bicycle       | 21.75 | 94.31 |
+|         lake        |  4.46 | 36.43 |
+|      dishwasher     |  0.4  |  0.78 |
+|        screen       | 32.67 | 80.45 |
+|       blanket       |  7.55 |  23.3 |
+|      sculpture      | 22.12 | 31.16 |
+|         hood        |  0.0  |  0.0  |
+|        sconce       |  7.32 | 12.53 |
+|         vase        | 17.35 |  26.7 |
+|    traffic light    | 17.26 |  51.2 |
+|         tray        |  0.76 |  0.98 |
+|        ashcan       |  0.0  |  0.0  |
+|         fan         | 31.76 | 69.95 |
+|         pier        |  8.52 | 23.42 |
+|      crt screen     |  0.0  |  0.0  |
+|        plate        | 28.44 | 33.58 |
+|       monitor       |  1.1  |  1.28 |
+|    bulletin board   |  4.19 |  5.28 |
+|        shower       |  0.21 | 29.49 |
+|       radiator      |  37.4 | 67.54 |
+|        glass        |  2.31 |  6.53 |
+|        clock        | 10.97 | 49.68 |
+|         flag        | 40.83 | 90.23 |
++---------------------+-------+-------+
+2026/07/01 04:07:55 - mmengine - INFO - Iter(test) [2000/2000]    aAcc: 49.4400  mIoU: 20.4500  mAcc: 41.5900  data_time: 0.0020  time: 0.8508
