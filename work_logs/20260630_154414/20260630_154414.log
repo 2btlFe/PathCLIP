@@ -1,0 +1,483 @@
+2026/06/30 15:44:15 - mmengine - INFO - 
+------------------------------------------------------------
+System environment:
+    sys.platform: linux
+    Python: 3.10.13 (main, Sep 11 2023, 13:44:35) [GCC 11.2.0]
+    CUDA available: True
+    MUSA available: False
+    numpy_random_seed: 1246424953
+    GPU 0: NVIDIA TITAN RTX
+    CUDA_HOME: /usr/local/cuda
+    NVCC: Cuda compilation tools, release 11.8, V11.8.89
+    GCC: gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+    PyTorch: 2.4.0+cu118
+    PyTorch compiling details: PyTorch built with:
+  - GCC 9.3
+  - C++ Version: 201703
+  - Intel(R) oneAPI Math Kernel Library Version 2022.2-Product Build 20220804 for Intel(R) 64 architecture applications
+  - Intel(R) MKL-DNN v3.4.2 (Git Hash 1137e04ec0b5251ca2b4400a4fd3c667ce843d67)
+  - OpenMP 201511 (a.k.a. OpenMP 4.5)
+  - LAPACK is enabled (usually provided by MKL)
+  - NNPACK is enabled
+  - CPU capability usage: AVX512
+  - CUDA Runtime 11.8
+  - NVCC architecture flags: -gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_60,code=sm_60;-gencode;arch=compute_70,code=sm_70;-gencode;arch=compute_75,code=sm_75;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_37,code=sm_37;-gencode;arch=compute_90,code=sm_90
+  - CuDNN 90.1
+  - Magma 2.6.1
+  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, CUDA_VERSION=11.8, CUDNN_VERSION=9.1.0, CXX_COMPILER=/opt/rh/devtoolset-9/root/usr/bin/c++, CXX_FLAGS= -D_GLIBCXX_USE_CXX11_ABI=0 -fabi-version=11 -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOROCTRACER -DUSE_FBGEMM -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -O2 -fPIC -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -Wno-strict-overflow -Wno-strict-aliasing -Wno-stringop-overflow -Wsuggest-override -Wno-psabi -Wno-error=pedantic -Wno-error=old-style-cast -Wno-missing-braces -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Wno-stringop-overflow, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, TORCH_VERSION=2.4.0, USE_CUDA=ON, USE_CUDNN=ON, USE_CUSPARSELT=1, USE_EXCEPTION_PTR=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=1, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, 
+
+    TorchVision: 0.19.0+cu118
+    OpenCV: 4.6.0
+    MMEngine: 0.10.7
+
+Runtime environment:
+    cudnn_benchmark: True
+    mp_cfg: {'mp_start_method': 'fork', 'opencv_num_threads': 0}
+    dist_cfg: {'backend': 'nccl'}
+    seed: 1246424953
+    Distributed launcher: none
+    Distributed training: False
+    GPU number: 1
+------------------------------------------------------------
+
+2026/06/30 15:44:15 - mmengine - INFO - Config:
+data_root = '/workspace/hdd0/byeongcheol/TF_dataset/coco'
+dataset_type = 'COCOStuffDataset'
+default_hooks = dict(
+    checkpoint=dict(by_epoch=False, interval=2000, type='CheckpointHook'),
+    logger=dict(interval=50, log_metric_by_epoch=False, type='LoggerHook'),
+    param_scheduler=dict(type='ParamSchedulerHook'),
+    sampler_seed=dict(type='DistSamplerSeedHook'),
+    timer=dict(type='IterTimerHook'),
+    visualization=dict(interval=1, type='SegVisualizationHook'))
+default_scope = 'mmseg'
+env_cfg = dict(
+    cudnn_benchmark=True,
+    dist_cfg=dict(backend='nccl'),
+    mp_cfg=dict(mp_start_method='fork', opencv_num_threads=0))
+launcher = 'none'
+load_from = None
+log_level = 'INFO'
+log_processor = dict(by_epoch=False)
+model = dict(
+    attn_type='clearclip',
+    checkpoint=None,
+    clip_type='openai',
+    logit_scale=50,
+    model_type='ViT-B/16',
+    name_path='./configs/clearclip_config/cls_coco_stuff.txt',
+    slide_crop=448,
+    slide_stride=224,
+    type='ProxyCLIPSegmentation',
+    vfm_model='dino')
+resume = False
+test_cfg = dict(type='TestLoop')
+test_dataloader = dict(
+    batch_size=1,
+    dataset=dict(
+        data_prefix=dict(
+            img_path='val2017', seg_map_path='annotations/val2017'),
+        data_root='/workspace/hdd0/byeongcheol/TF_dataset/coco',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(keep_ratio=True, scale=(
+                4096,
+                448,
+            ), type='Resize'),
+            dict(type='LoadAnnotations'),
+            dict(type='PackSegInputs'),
+        ],
+        type='COCOStuffDataset'),
+    num_workers=4,
+    persistent_workers=True,
+    sampler=dict(shuffle=False, type='DefaultSampler'))
+test_evaluator = dict(
+    iou_metrics=[
+        'mIoU',
+    ], type='IoUMetric')
+test_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(keep_ratio=True, scale=(
+        4096,
+        448,
+    ), type='Resize'),
+    dict(type='LoadAnnotations'),
+    dict(type='PackSegInputs'),
+]
+vis_backends = [
+    dict(type='LocalVisBackend'),
+]
+visualizer = dict(
+    alpha=1.0,
+    name='visualizer',
+    type='SegLocalVisualizer',
+    vis_backends=[
+        dict(type='LocalVisBackend'),
+    ])
+work_dir = './work_logs/'
+
+2026/06/30 15:44:24 - mmengine - INFO - Distributed training is not used, all SyncBatchNorm (SyncBN) layers in the model will be automatically reverted to BatchNormXd layers if they are used.
+2026/06/30 15:44:24 - mmengine - INFO - Hooks will be executed in the following order:
+before_run:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+before_train:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_train_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) DistSamplerSeedHook                
+ -------------------- 
+before_train_iter:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_train_iter:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+after_train_epoch:
+(NORMAL      ) IterTimerHook                      
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_val:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+before_val_epoch:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+before_val_iter:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_val_iter:
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_val_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(BELOW_NORMAL) LoggerHook                         
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+after_val:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+after_train:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_test:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+before_test_epoch:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+before_test_iter:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_test_iter:
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) SegVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_test_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_test:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+after_run:
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+2026/06/30 15:44:29 - mmengine - WARNING - The prefix is not set in metric class IoUMetric.
+2026/06/30 15:44:32 - mmengine - INFO - Iter(test) [  50/5000]    eta: 0:04:31  time: 0.0437  data_time: 0.0015  memory: 1161  
+2026/06/30 15:44:34 - mmengine - INFO - Iter(test) [ 100/5000]    eta: 0:04:04  time: 0.0438  data_time: 0.0016  memory: 1159  
+2026/06/30 15:44:37 - mmengine - INFO - Iter(test) [ 150/5000]    eta: 0:03:53  time: 0.0473  data_time: 0.0016  memory: 1088  
+2026/06/30 15:44:39 - mmengine - INFO - Iter(test) [ 200/5000]    eta: 0:03:45  time: 0.0432  data_time: 0.0016  memory: 1159  
+2026/06/30 15:44:41 - mmengine - INFO - Iter(test) [ 250/5000]    eta: 0:03:40  time: 0.0420  data_time: 0.0016  memory: 1113  
+2026/06/30 15:44:43 - mmengine - INFO - Iter(test) [ 300/5000]    eta: 0:03:36  time: 0.0455  data_time: 0.0016  memory: 1159  
+2026/06/30 15:44:46 - mmengine - INFO - Iter(test) [ 350/5000]    eta: 0:03:33  time: 0.0469  data_time: 0.0015  memory: 1088  
+2026/06/30 15:44:48 - mmengine - INFO - Iter(test) [ 400/5000]    eta: 0:03:32  time: 0.0514  data_time: 0.0016  memory: 1380  
+2026/06/30 15:44:50 - mmengine - INFO - Iter(test) [ 450/5000]    eta: 0:03:29  time: 0.0419  data_time: 0.0017  memory: 1157  
+2026/06/30 15:44:53 - mmengine - INFO - Iter(test) [ 500/5000]    eta: 0:03:27  time: 0.0449  data_time: 0.0016  memory: 1154  
+2026/06/30 15:44:55 - mmengine - INFO - Iter(test) [ 550/5000]    eta: 0:03:24  time: 0.0457  data_time: 0.0017  memory: 1149  
+2026/06/30 15:44:57 - mmengine - INFO - Iter(test) [ 600/5000]    eta: 0:03:21  time: 0.0479  data_time: 0.0016  memory: 1176  
+2026/06/30 15:44:59 - mmengine - INFO - Iter(test) [ 650/5000]    eta: 0:03:18  time: 0.0414  data_time: 0.0017  memory: 1267  
+2026/06/30 15:45:01 - mmengine - INFO - Iter(test) [ 700/5000]    eta: 0:03:16  time: 0.0430  data_time: 0.0017  memory: 1157  
+2026/06/30 15:45:04 - mmengine - INFO - Iter(test) [ 750/5000]    eta: 0:03:13  time: 0.0429  data_time: 0.0016  memory: 1108  
+2026/06/30 15:45:06 - mmengine - INFO - Iter(test) [ 800/5000]    eta: 0:03:11  time: 0.0455  data_time: 0.0016  memory: 1157  
+2026/06/30 15:45:08 - mmengine - INFO - Iter(test) [ 850/5000]    eta: 0:03:09  time: 0.0441  data_time: 0.0016  memory: 1484  
+2026/06/30 15:45:11 - mmengine - INFO - Iter(test) [ 900/5000]    eta: 0:03:06  time: 0.0420  data_time: 0.0016  memory: 1088  
+2026/06/30 15:45:13 - mmengine - INFO - Iter(test) [ 950/5000]    eta: 0:03:04  time: 0.0467  data_time: 0.0016  memory: 1157  
+2026/06/30 15:45:15 - mmengine - INFO - Iter(test) [1000/5000]    eta: 0:03:02  time: 0.0465  data_time: 0.0016  memory: 1189  
+2026/06/30 15:45:17 - mmengine - INFO - Iter(test) [1050/5000]    eta: 0:02:59  time: 0.0494  data_time: 0.0016  memory: 1162  
+2026/06/30 15:45:20 - mmengine - INFO - Iter(test) [1100/5000]    eta: 0:02:57  time: 0.0459  data_time: 0.0017  memory: 1088  
+2026/06/30 15:45:22 - mmengine - INFO - Iter(test) [1150/5000]    eta: 0:02:55  time: 0.0432  data_time: 0.0016  memory: 1155  
+2026/06/30 15:45:24 - mmengine - INFO - Iter(test) [1200/5000]    eta: 0:02:53  time: 0.0470  data_time: 0.0016  memory: 1088  
+2026/06/30 15:45:27 - mmengine - INFO - Iter(test) [1250/5000]    eta: 0:02:51  time: 0.0478  data_time: 0.0016  memory: 1555  
+2026/06/30 15:45:29 - mmengine - INFO - Iter(test) [1300/5000]    eta: 0:02:49  time: 0.0469  data_time: 0.0016  memory: 1154  
+2026/06/30 15:45:31 - mmengine - INFO - Iter(test) [1350/5000]    eta: 0:02:46  time: 0.0426  data_time: 0.0016  memory: 1157  
+2026/06/30 15:45:33 - mmengine - INFO - Iter(test) [1400/5000]    eta: 0:02:44  time: 0.0453  data_time: 0.0016  memory: 1430  
+2026/06/30 15:45:36 - mmengine - INFO - Iter(test) [1450/5000]    eta: 0:02:41  time: 0.0442  data_time: 0.0016  memory: 1112  
+2026/06/30 15:45:38 - mmengine - INFO - Iter(test) [1500/5000]    eta: 0:02:39  time: 0.0447  data_time: 0.0016  memory: 1088  
+2026/06/30 15:45:40 - mmengine - INFO - Iter(test) [1550/5000]    eta: 0:02:37  time: 0.0430  data_time: 0.0016  memory: 1098  
+2026/06/30 15:45:43 - mmengine - INFO - Iter(test) [1600/5000]    eta: 0:02:34  time: 0.0443  data_time: 0.0016  memory: 1147  
+2026/06/30 15:45:45 - mmengine - INFO - Iter(test) [1650/5000]    eta: 0:02:32  time: 0.0458  data_time: 0.0017  memory: 1632  
+2026/06/30 15:45:47 - mmengine - INFO - Iter(test) [1700/5000]    eta: 0:02:30  time: 0.0471  data_time: 0.0016  memory: 1264  
+2026/06/30 15:45:49 - mmengine - INFO - Iter(test) [1750/5000]    eta: 0:02:28  time: 0.0458  data_time: 0.0016  memory: 1199  
+2026/06/30 15:45:52 - mmengine - INFO - Iter(test) [1800/5000]    eta: 0:02:26  time: 0.0480  data_time: 0.0016  memory: 1858  
+2026/06/30 15:45:54 - mmengine - INFO - Iter(test) [1850/5000]    eta: 0:02:23  time: 0.0421  data_time: 0.0016  memory: 1189  
+2026/06/30 15:45:56 - mmengine - INFO - Iter(test) [1900/5000]    eta: 0:02:21  time: 0.0458  data_time: 0.0017  memory: 1042  
+2026/06/30 15:45:59 - mmengine - INFO - Iter(test) [1950/5000]    eta: 0:02:19  time: 0.0469  data_time: 0.0016  memory: 1159  
+2026/06/30 15:46:01 - mmengine - INFO - Iter(test) [2000/5000]    eta: 0:02:16  time: 0.0457  data_time: 0.0017  memory: 1154  
+2026/06/30 15:46:03 - mmengine - INFO - Iter(test) [2050/5000]    eta: 0:02:14  time: 0.0399  data_time: 0.0017  memory: 1157  
+2026/06/30 15:46:05 - mmengine - INFO - Iter(test) [2100/5000]    eta: 0:02:12  time: 0.0434  data_time: 0.0016  memory: 1088  
+2026/06/30 15:46:07 - mmengine - INFO - Iter(test) [2150/5000]    eta: 0:02:09  time: 0.0442  data_time: 0.0017  memory: 1205  
+2026/06/30 15:46:10 - mmengine - INFO - Iter(test) [2200/5000]    eta: 0:02:07  time: 0.0494  data_time: 0.0016  memory: 1157  
+2026/06/30 15:46:12 - mmengine - INFO - Iter(test) [2250/5000]    eta: 0:02:05  time: 0.0484  data_time: 0.0016  memory: 1166  
+2026/06/30 15:46:14 - mmengine - INFO - Iter(test) [2300/5000]    eta: 0:02:02  time: 0.0385  data_time: 0.0016  memory: 1119  
+2026/06/30 15:46:17 - mmengine - INFO - Iter(test) [2350/5000]    eta: 0:02:00  time: 0.0494  data_time: 0.0016  memory: 1149  
+2026/06/30 15:46:19 - mmengine - INFO - Iter(test) [2400/5000]    eta: 0:01:58  time: 0.0475  data_time: 0.0017  memory: 1148  
+2026/06/30 15:46:21 - mmengine - INFO - Iter(test) [2450/5000]    eta: 0:01:56  time: 0.0471  data_time: 0.0017  memory: 1099  
+2026/06/30 15:46:23 - mmengine - INFO - Iter(test) [2500/5000]    eta: 0:01:53  time: 0.0477  data_time: 0.0016  memory: 1180  
+2026/06/30 15:46:26 - mmengine - INFO - Iter(test) [2550/5000]    eta: 0:01:51  time: 0.0469  data_time: 0.0016  memory: 1157  
+2026/06/30 15:46:28 - mmengine - INFO - Iter(test) [2600/5000]    eta: 0:01:49  time: 0.0423  data_time: 0.0016  memory: 1959  
+2026/06/30 15:46:30 - mmengine - INFO - Iter(test) [2650/5000]    eta: 0:01:47  time: 0.0445  data_time: 0.0016  memory: 1088  
+2026/06/30 15:46:33 - mmengine - INFO - Iter(test) [2700/5000]    eta: 0:01:44  time: 0.0431  data_time: 0.0016  memory: 1093  
+2026/06/30 15:46:35 - mmengine - INFO - Iter(test) [2750/5000]    eta: 0:01:42  time: 0.0417  data_time: 0.0016  memory: 1209  
+2026/06/30 15:46:37 - mmengine - INFO - Iter(test) [2800/5000]    eta: 0:01:40  time: 0.0457  data_time: 0.0016  memory: 1157  
+2026/06/30 15:46:40 - mmengine - INFO - Iter(test) [2850/5000]    eta: 0:01:38  time: 0.0471  data_time: 0.0016  memory: 1117  
+2026/06/30 15:46:42 - mmengine - INFO - Iter(test) [2900/5000]    eta: 0:01:35  time: 0.0458  data_time: 0.0017  memory: 1258  
+2026/06/30 15:46:44 - mmengine - INFO - Iter(test) [2950/5000]    eta: 0:01:33  time: 0.0427  data_time: 0.0016  memory: 1150  
+2026/06/30 15:46:46 - mmengine - INFO - Iter(test) [3000/5000]    eta: 0:01:31  time: 0.0494  data_time: 0.0016  memory: 1213  
+2026/06/30 15:46:49 - mmengine - INFO - Iter(test) [3050/5000]    eta: 0:01:28  time: 0.0480  data_time: 0.0016  memory: 1092  
+2026/06/30 15:46:51 - mmengine - INFO - Iter(test) [3100/5000]    eta: 0:01:26  time: 0.0424  data_time: 0.0016  memory: 1027  
+2026/06/30 15:46:53 - mmengine - INFO - Iter(test) [3150/5000]    eta: 0:01:24  time: 0.0476  data_time: 0.0016  memory: 1157  
+2026/06/30 15:46:56 - mmengine - INFO - Iter(test) [3200/5000]    eta: 0:01:22  time: 0.0467  data_time: 0.0016  memory: 1157  
+2026/06/30 15:46:58 - mmengine - INFO - Iter(test) [3250/5000]    eta: 0:01:19  time: 0.0549  data_time: 0.0016  memory: 1762  
+2026/06/30 15:47:00 - mmengine - INFO - Iter(test) [3300/5000]    eta: 0:01:17  time: 0.0452  data_time: 0.0016  memory: 1058  
+2026/06/30 15:47:03 - mmengine - INFO - Iter(test) [3350/5000]    eta: 0:01:15  time: 0.0429  data_time: 0.0017  memory: 1092  
+2026/06/30 15:47:05 - mmengine - INFO - Iter(test) [3400/5000]    eta: 0:01:13  time: 0.0442  data_time: 0.0017  memory: 1157  
+2026/06/30 15:47:07 - mmengine - INFO - Iter(test) [3450/5000]    eta: 0:01:10  time: 0.0431  data_time: 0.0016  memory: 1157  
+2026/06/30 15:47:09 - mmengine - INFO - Iter(test) [3500/5000]    eta: 0:01:08  time: 0.0443  data_time: 0.0015  memory: 1157  
+2026/06/30 15:47:12 - mmengine - INFO - Iter(test) [3550/5000]    eta: 0:01:06  time: 0.0448  data_time: 0.0017  memory: 1134  
+2026/06/30 15:47:14 - mmengine - INFO - Iter(test) [3600/5000]    eta: 0:01:03  time: 0.0442  data_time: 0.0017  memory: 1088  
+2026/06/30 15:47:16 - mmengine - INFO - Iter(test) [3650/5000]    eta: 0:01:01  time: 0.0438  data_time: 0.0016  memory: 1157  
+2026/06/30 15:47:19 - mmengine - INFO - Iter(test) [3700/5000]    eta: 0:00:59  time: 0.0483  data_time: 0.0017  memory: 1159  
+2026/06/30 15:47:21 - mmengine - INFO - Iter(test) [3750/5000]    eta: 0:00:57  time: 0.0451  data_time: 0.0017  memory: 1157  
+2026/06/30 15:47:23 - mmengine - INFO - Iter(test) [3800/5000]    eta: 0:00:54  time: 0.0480  data_time: 0.0017  memory: 1205  
+2026/06/30 15:47:26 - mmengine - INFO - Iter(test) [3850/5000]    eta: 0:00:52  time: 0.0479  data_time: 0.0017  memory: 1157  
+2026/06/30 15:47:28 - mmengine - INFO - Iter(test) [3900/5000]    eta: 0:00:50  time: 0.0466  data_time: 0.0017  memory: 1828  
+2026/06/30 15:47:30 - mmengine - INFO - Iter(test) [3950/5000]    eta: 0:00:47  time: 0.0444  data_time: 0.0017  memory: 1157  
+2026/06/30 15:47:33 - mmengine - INFO - Iter(test) [4000/5000]    eta: 0:00:45  time: 0.0472  data_time: 0.0018  memory: 1655  
+2026/06/30 15:47:35 - mmengine - INFO - Iter(test) [4050/5000]    eta: 0:00:43  time: 0.0477  data_time: 0.0017  memory: 1089  
+2026/06/30 15:47:37 - mmengine - INFO - Iter(test) [4100/5000]    eta: 0:00:41  time: 0.0487  data_time: 0.0017  memory: 1088  
+2026/06/30 15:47:39 - mmengine - INFO - Iter(test) [4150/5000]    eta: 0:00:38  time: 0.0449  data_time: 0.0017  memory: 1148  
+2026/06/30 15:47:42 - mmengine - INFO - Iter(test) [4200/5000]    eta: 0:00:36  time: 0.0471  data_time: 0.0016  memory: 1157  
+2026/06/30 15:47:44 - mmengine - INFO - Iter(test) [4250/5000]    eta: 0:00:34  time: 0.0440  data_time: 0.0016  memory: 1800  
+2026/06/30 15:47:46 - mmengine - INFO - Iter(test) [4300/5000]    eta: 0:00:32  time: 0.0471  data_time: 0.0016  memory: 1264  
+2026/06/30 15:47:49 - mmengine - INFO - Iter(test) [4350/5000]    eta: 0:00:29  time: 0.0524  data_time: 0.0016  memory: 1388  
+2026/06/30 15:47:51 - mmengine - INFO - Iter(test) [4400/5000]    eta: 0:00:27  time: 0.0479  data_time: 0.0015  memory: 1225  
+2026/06/30 15:47:53 - mmengine - INFO - Iter(test) [4450/5000]    eta: 0:00:25  time: 0.0448  data_time: 0.0016  memory: 1195  
+2026/06/30 15:47:56 - mmengine - INFO - Iter(test) [4500/5000]    eta: 0:00:22  time: 0.0483  data_time: 0.0016  memory: 1189  
+2026/06/30 15:47:58 - mmengine - INFO - Iter(test) [4550/5000]    eta: 0:00:20  time: 0.0488  data_time: 0.0017  memory: 1473  
+2026/06/30 15:48:00 - mmengine - INFO - Iter(test) [4600/5000]    eta: 0:00:18  time: 0.0470  data_time: 0.0016  memory: 1157  
+2026/06/30 15:48:03 - mmengine - INFO - Iter(test) [4650/5000]    eta: 0:00:16  time: 0.0418  data_time: 0.0017  memory: 1157  
+2026/06/30 15:48:05 - mmengine - INFO - Iter(test) [4700/5000]    eta: 0:00:13  time: 0.0489  data_time: 0.0016  memory: 1186  
+2026/06/30 15:48:07 - mmengine - INFO - Iter(test) [4750/5000]    eta: 0:00:11  time: 0.0465  data_time: 0.0016  memory: 1180  
+2026/06/30 15:48:10 - mmengine - INFO - Iter(test) [4800/5000]    eta: 0:00:09  time: 0.0473  data_time: 0.0016  memory: 1360  
+2026/06/30 15:48:12 - mmengine - INFO - Iter(test) [4850/5000]    eta: 0:00:06  time: 0.0473  data_time: 0.0016  memory: 1157  
+2026/06/30 15:48:14 - mmengine - INFO - Iter(test) [4900/5000]    eta: 0:00:04  time: 0.0445  data_time: 0.0017  memory: 1164  
+2026/06/30 15:48:16 - mmengine - INFO - Iter(test) [4950/5000]    eta: 0:00:02  time: 0.0438  data_time: 0.0016  memory: 1088  
+2026/06/30 15:48:19 - mmengine - INFO - Iter(test) [5000/5000]    eta: 0:00:00  time: 0.0441  data_time: 0.0015  memory: 1207  
+2026/06/30 15:48:19 - mmengine - INFO - per class results:
+2026/06/30 15:48:19 - mmengine - INFO - 
++------------------+-------+-------+
+|      Class       |  IoU  |  Acc  |
++------------------+-------+-------+
+|      person      |  8.01 |  8.07 |
+|     bicycle      | 39.99 | 88.34 |
+|       car        | 49.26 | 68.51 |
+|    motorcycle    | 60.45 | 89.32 |
+|     airplane     | 34.51 | 95.87 |
+|       bus        | 58.03 |  90.7 |
+|      train       | 49.29 | 59.48 |
+|      truck       | 41.36 | 63.31 |
+|       boat       | 37.06 | 79.58 |
+|  traffic light   | 14.49 | 80.27 |
+|   fire hydrant   |  49.3 | 89.69 |
+|    stop sign     |  33.7 | 95.18 |
+|  parking meter   | 12.45 | 58.68 |
+|      bench       | 31.76 | 38.78 |
+|       bird       | 35.56 | 76.94 |
+|       cat        | 65.34 | 95.73 |
+|       dog        | 62.33 | 82.93 |
+|      horse       | 25.71 | 95.63 |
+|      sheep       | 48.06 | 93.82 |
+|       cow        |  43.3 | 86.88 |
+|     elephant     | 73.44 | 92.49 |
+|       bear       | 58.98 |  89.7 |
+|      zebra       | 56.75 | 80.34 |
+|     giraffe      | 51.99 | 86.12 |
+|     backpack     |  8.58 |  64.8 |
+|     umbrella     | 46.71 | 71.11 |
+|     handbag      | 14.64 | 37.44 |
+|       tie        |  0.97 | 64.01 |
+|     suitcase     | 56.22 | 71.34 |
+|     frisbee      | 41.61 | 51.52 |
+|       skis       |  7.55 |  69.9 |
+|    snowboard     |  4.87 | 42.81 |
+|   sports ball    |  1.28 | 69.78 |
+|       kite       | 22.77 |  51.7 |
+|   baseball bat   |  1.68 |  70.9 |
+|  baseball glove  |  7.68 | 88.12 |
+|    skateboard    |  9.22 | 61.08 |
+|    surfboard     | 20.33 | 71.03 |
+|  tennis racket   |  6.05 | 86.12 |
+|      bottle      | 27.97 | 42.15 |
+|    wine glass    | 18.02 | 80.02 |
+|       cup        | 17.59 | 22.27 |
+|       fork       | 14.71 | 42.06 |
+|      knife       |  9.86 | 24.42 |
+|      spoon       |  6.95 | 34.69 |
+|       bowl       | 10.51 | 11.82 |
+|      banana      | 36.36 | 56.99 |
+|      apple       | 22.17 | 51.92 |
+|     sandwich     |  33.4 | 57.21 |
+|      orange      |  0.18 |  0.21 |
+|     broccoli     | 37.78 | 50.66 |
+|      carrot      | 18.51 | 19.52 |
+|     hot dog      | 34.99 | 47.42 |
+|      pizza       | 47.22 | 85.87 |
+|      donut       | 41.53 | 81.58 |
+|       cake       | 46.45 |  78.0 |
+|      chair       | 22.31 | 35.02 |
+|      couch       | 39.18 | 66.47 |
+|   potted plant   |  3.79 |  3.96 |
+|       bed        | 44.03 | 66.17 |
+|   dining table   | 24.84 | 39.07 |
+|      toilet      | 15.75 | 89.34 |
+|        tv        | 22.68 |  29.4 |
+|      laptop      |  50.7 |  68.5 |
+|      mouse       |  17.9 | 38.98 |
+|      remote      | 17.85 | 61.91 |
+|     keyboard     | 35.77 | 61.66 |
+|    cell phone    | 31.67 | 57.53 |
+|    microwave     | 21.08 | 65.44 |
+|       oven       |  21.5 | 62.14 |
+|     toaster      | 12.11 | 84.17 |
+|       sink       |  18.8 | 49.69 |
+|   refrigerator   | 30.11 | 78.55 |
+|       book       | 32.78 | 44.73 |
+|      clock       | 19.45 | 89.12 |
+|       vase       | 32.45 | 49.58 |
+|     scissors     | 19.13 | 64.92 |
+|    teddy bear    | 54.93 |  73.9 |
+|    hair drier    |  1.57 | 35.45 |
+|    toothbrush    | 13.01 | 72.66 |
+|      banner      | 10.41 | 11.57 |
+|     blanket      |  6.69 | 15.49 |
+|      branch      |  3.97 |  4.22 |
+|      bridge      | 23.72 | 47.48 |
+|  building-other  | 21.93 | 26.06 |
+|       bush       |  11.8 | 17.34 |
+|     cabinet      |  4.26 |  4.9  |
+|       cage       |  3.56 |  4.03 |
+|    cardboard     |  9.88 | 11.14 |
+|      carpet      | 28.59 | 52.91 |
+|  ceiling-other   | 27.69 | 52.53 |
+|   ceiling-tile   |  0.0  |  0.0  |
+|      cloth       |  0.03 |  0.1  |
+|     clothes      |  4.36 | 18.55 |
+|      clouds      |  38.2 | 60.66 |
+|     counter      |  1.81 |  1.83 |
+|     cupboard     |  0.89 | 31.57 |
+|     curtain      | 34.73 | 39.56 |
+|    desk-stuff    | 15.15 | 40.82 |
+|       dirt       | 13.15 | 15.68 |
+|    door-stuff    | 17.45 | 45.65 |
+|      fence       | 23.99 |  35.5 |
+|   floor-marble   |  2.59 |  4.93 |
+|   floor-other    |  9.4  | 22.54 |
+|   floor-stone    |  1.04 |  1.58 |
+|    floor-tile    | 28.75 | 32.95 |
+|    floor-wood    | 23.86 | 60.56 |
+|      flower      | 24.53 | 69.91 |
+|       fog        |  4.92 |  5.27 |
+|    food-other    | 13.23 |  55.1 |
+|      fruit       | 14.36 | 75.52 |
+| furniture-other  |  5.67 |  9.62 |
+|      grass       | 46.43 | 79.53 |
+|      gravel      |  9.88 | 41.67 |
+|   ground-other   |  0.99 |  1.73 |
+|       hill       |  8.91 | 17.28 |
+|      house       | 16.46 | 33.03 |
+|      leaves      |  6.49 | 11.52 |
+|      light       |  12.8 | 23.76 |
+|       mat        |  0.01 |  0.03 |
+|      metal       |  0.26 |  0.26 |
+|   mirror-stuff   |  4.7  |  5.38 |
+|       moss       |  0.15 |  0.93 |
+|     mountain     | 36.74 | 53.62 |
+|       mud        |  8.27 | 21.07 |
+|      napkin      |  7.7  |  41.8 |
+|       net        |  4.14 |  8.21 |
+|      paper       |  6.95 |  8.27 |
+|     pavement     | 30.42 | 42.63 |
+|      pillow      |  2.2  |  6.98 |
+|   plant-other    |  9.96 | 22.66 |
+|     plastic      |  1.11 |  1.13 |
+|     platform     |  0.0  |  0.0  |
+|   playingfield   |  0.51 |  0.52 |
+|     railing      |  0.66 |  0.84 |
+|     railroad     | 19.97 | 87.33 |
+|      river       | 30.97 | 74.97 |
+|       road       | 34.98 | 61.08 |
+|       rock       | 33.13 | 49.02 |
+|       roof       | 12.07 | 19.05 |
+|       rug        |  18.4 |  40.3 |
+|      salad       |  6.39 | 57.57 |
+|       sand       | 38.69 | 69.48 |
+|       sea        | 53.02 | 69.46 |
+|      shelf       |  0.55 |  0.57 |
+|    sky-other     | 38.32 | 43.16 |
+|    skyscraper    |  19.9 | 57.68 |
+|       snow       | 63.17 | 83.05 |
+|   solid-other    |  0.0  |  0.0  |
+|      stairs      | 15.07 | 30.98 |
+|      stone       |  2.77 |  4.37 |
+|      straw       |  5.43 |  7.11 |
+| structural-other |  0.0  |  0.0  |
+|      table       |  1.86 |  2.01 |
+|       tent       |  6.26 | 14.18 |
+|  textile-other   |  1.4  |  1.56 |
+|      towel       | 15.16 | 34.41 |
+|       tree       | 51.34 | 68.02 |
+|    vegetable     | 21.12 | 52.58 |
+|    wall-brick    | 22.65 | 45.85 |
+|  wall-concrete   |  6.08 |  6.77 |
+|    wall-other    |  6.86 | 13.17 |
+|    wall-panel    |  0.1  |  0.1  |
+|    wall-stone    | 13.76 | 40.02 |
+|    wall-tile     | 28.35 | 33.22 |
+|    wall-wood     |  12.2 | 14.85 |
+|   water-other    |  12.5 | 22.79 |
+|    waterdrops    |  0.2  | 10.16 |
+|   window-blind   | 28.52 | 43.86 |
+|   window-other   | 24.02 | 30.72 |
+|       wood       | 12.31 | 28.48 |
++------------------+-------+-------+
+2026/06/30 15:48:19 - mmengine - INFO - Iter(test) [5000/5000]    aAcc: 40.4500  mIoU: 21.1900  mAcc: 44.1500  data_time: 0.0017  time: 0.0458

@@ -1,0 +1,8 @@
+cfg_ade20k
+aAcc: 40.11
+mIoU: 16.64
+mAcc: 35.48
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: ADE20KDataset

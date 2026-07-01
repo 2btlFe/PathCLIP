@@ -25,5 +25,5 @@ test_dataloader = dict(
         type=dataset_type,
         data_root=data_root,
         data_prefix=dict(
-            img_path='images/val2017', seg_map_path='annotations/val2017'),
+            img_path='val2017', seg_map_path='annotations/val2017'),
         pipeline=test_pipeline))

@@ -1,0 +1,8 @@
+construction
+vehicle
+sky
+human
+nature
+flat
+object
+

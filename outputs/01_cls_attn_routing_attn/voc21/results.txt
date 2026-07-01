@@ -1,0 +1,16 @@
+cfg_voc21
+aAcc: 87.94
+mIoU: 63.8
+mAcc: 77.99
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
+cfg_city_scapes
+aAcc: 78.42
+mIoU: 41.17
+mAcc: 58.6
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
