@@ -1,0 +1,16 @@
+cfg_city_scapes
+aAcc: 68.09
+mIoU: 36.66
+mAcc: 56.96
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset
+cfg_city_scapes
+aAcc: 72.07
+mIoU: 39.26
+mAcc: 59.2
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: CityscapesDataset

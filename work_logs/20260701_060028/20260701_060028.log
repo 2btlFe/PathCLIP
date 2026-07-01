@@ -264,3 +264,11 @@ after_run:
 2026/07/01 06:08:14 - mmengine - INFO - Iter(test) [3150/5000]    eta: 0:04:23  time: 0.1373  data_time: 0.0016  memory: 1419  
 2026/07/01 06:08:22 - mmengine - INFO - Iter(test) [3200/5000]    eta: 0:04:16  time: 0.1280  data_time: 0.0016  memory: 1629  
 2026/07/01 06:08:29 - mmengine - INFO - Iter(test) [3250/5000]    eta: 0:04:09  time: 0.1767  data_time: 0.0016  memory: 2504  
+2026/07/01 06:08:36 - mmengine - INFO - Iter(test) [3300/5000]    eta: 0:04:02  time: 0.1424  data_time: 0.0017  memory: 1428  
+2026/07/01 06:08:43 - mmengine - INFO - Iter(test) [3350/5000]    eta: 0:03:54  time: 0.1337  data_time: 0.0017  memory: 1418  
+2026/07/01 06:08:50 - mmengine - INFO - Iter(test) [3400/5000]    eta: 0:03:47  time: 0.1252  data_time: 0.0016  memory: 1420  
+2026/07/01 06:08:57 - mmengine - INFO - Iter(test) [3450/5000]    eta: 0:03:40  time: 0.1373  data_time: 0.0016  memory: 1418  
+2026/07/01 06:09:04 - mmengine - INFO - Iter(test) [3500/5000]    eta: 0:03:33  time: 0.1374  data_time: 0.0017  memory: 1430  
+2026/07/01 06:09:11 - mmengine - INFO - Iter(test) [3550/5000]    eta: 0:03:26  time: 0.1419  data_time: 0.0018  memory: 1319  
+2026/07/01 06:09:18 - mmengine - INFO - Iter(test) [3600/5000]    eta: 0:03:19  time: 0.1325  data_time: 0.0018  memory: 1420  
+2026/07/01 06:09:25 - mmengine - INFO - Iter(test) [3650/5000]    eta: 0:03:11  time: 0.1413  data_time: 0.0016  memory: 1435  

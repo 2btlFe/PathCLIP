@@ -112,6 +112,37 @@ def parse_args():
                         help='MultiLayerFusion: multiplier applied to ffn paths within --ffn-region. Default 1.0.')
     parser.add_argument('--global-scale', type=float, default=1.0,
                         help='MultiLayerFusion: final multiplier applied to every weight. Default 1.0.')
+    # dual_stream args
+    parser.add_argument('--ds-conv-weight', type=float, default=None,
+                        help='DualStream: conv path weight. Default = 1 + ffn_end - ffn_start (matches FFN window height).')
+    parser.add_argument('--attn-tail-start', type=int, default=None,
+                        help='DualStream: layer from which attn tail suppression begins (j >= tail_start). Default=n_layers (no suppress).')
+    parser.add_argument('--attn-tail-scale', type=float, default=1.0,
+                        help='DualStream: multiplier for attn at j >= attn-tail-start. Default 1.0.')
+    parser.add_argument('--attn-head-end', type=int, default=None,
+                        help='DualStream: layers j < attn-head-end get multiplied by attn-head-scale. Default=0 (no suppress).')
+    parser.add_argument('--attn-head-scale', type=float, default=1.0,
+                        help='DualStream: multiplier for attn at j < attn-head-end. Default 1.0.')
+    parser.add_argument('--ffn-tail-start', type=int, default=None,
+                        help='DualStream: layer from which ffn tail suppression begins (j >= tail_start). Default=n_layers (no suppress).')
+    parser.add_argument('--ffn-tail-scale', type=float, default=1.0,
+                        help='DualStream: multiplier for ffn at j >= ffn-tail-start. Default 1.0.')
+    parser.add_argument('--ffn-head-end', type=int, default=None,
+                        help='DualStream: layers j < ffn-head-end get multiplied by ffn-head-scale. Default=0 (no suppress).')
+    parser.add_argument('--ffn-head-scale', type=float, default=1.0,
+                        help='DualStream: multiplier for ffn at j < ffn-head-end. Default 1.0.')
+    parser.add_argument('--attn-last-scale', type=float, default=1.0,
+                        help='DualStream: extra multiplier applied only to the very last attn layer (j=n-1), stacks on tail_scale. Default 1.0.')
+    parser.add_argument('--attn-ramp-start', type=int, default=None,
+                        help='DualStream: if set, replaces window+tail with a linear ramp. j<ramp_start → attn_plateau_weight; j in [ramp_start,n-1] → linearly attn_ramp_hi to attn_ramp_lo.')
+    parser.add_argument('--attn-plateau-weight', type=float, default=6.0,
+                        help='DualStream ramp mode: flat weight for j < attn_ramp_start. Default 6.0.')
+    parser.add_argument('--attn-ramp-hi', type=float, default=4.8,
+                        help='DualStream ramp mode: attn weight at j=attn_ramp_start. Default 4.8.')
+    parser.add_argument('--attn-ramp-lo', type=float, default=0.3,
+                        help='DualStream ramp mode: attn weight at j=n_layers-1. Default 0.3.')
+    parser.add_argument('--ffn-last-scale', type=float, default=1.0,
+                        help='DualStream: extra multiplier applied only to the very last ffn layer (j=n-1). Default 1.0.')
     # text_align / discriminability / spatial_variance additive-safety args
     parser.add_argument('--text-align-additive', action='store_true',
                         help='TextAlign: weight = 1.0 + boost * sim instead of weight = sim outright. Avoids ever zeroing a path.')
@@ -171,6 +202,32 @@ def parse_args():
                         help='Layer index where text FFN decay begins (default 8).')
     parser.add_argument('--text-ffn-decay-min', type=float, default=0.2,
                         help='Minimum FFN weight at the last layer (default 0.2).')
+    parser.add_argument('--text-late-emphasis', action='store_true',
+                        help='Suppress early text layers uniformly; layers >= text-late-start stay at 1.0.')
+    parser.add_argument('--text-late-start', type=int, default=8,
+                        help='First layer index for late emphasis (default 8).')
+    parser.add_argument('--text-early-scale', type=float, default=0.5,
+                        help='Weight multiplier for text layers < text-late-start (default 0.5).')
+    parser.add_argument('--text-ffn-region-suppress', action='store_true',
+                        help='Suppress text FFN in [text-ffn-region-start, text-ffn-region-end) by text-ffn-region-scale.')
+    parser.add_argument('--text-ffn-region-start', type=int, default=0,
+                        help='First layer (inclusive) for text FFN region suppress (default 0).')
+    parser.add_argument('--text-ffn-region-end', type=int, default=6,
+                        help='Last layer (exclusive) for text FFN region suppress (default 6).')
+    parser.add_argument('--text-ffn-region-scale', type=float, default=0.5,
+                        help='Multiplier for text FFN in suppressed region (default 0.5).')
+    parser.add_argument('--text-late-attn-decay', action='store_true',
+                        help='Linearly reduce late attn weights in text encoder; FFN unchanged.')
+    parser.add_argument('--text-late-attn-decay-start', type=int, default=8,
+                        help='Layer index where text attn decay begins (default 8).')
+    parser.add_argument('--text-late-attn-decay-min', type=float, default=0.2,
+                        help='Minimum attn weight at the last layer (default 0.2).')
+    parser.add_argument('--text-early-attn-suppress', action='store_true',
+                        help='Suppress early attn layers (j < text-early-attn-end) in text encoder; FFN unchanged.')
+    parser.add_argument('--text-early-attn-end', type=int, default=6,
+                        help='First layer NOT suppressed for early attn suppress (default 6).')
+    parser.add_argument('--text-early-attn-scale', type=float, default=0.5,
+                        help='Multiplier for early text attn layers (default 0.5).')
     parser.add_argument('--measured-k-attn', type=float, default=1.0,
                         help='MeasuredBoost: max additive boost for attn paths (scaled by normalized locality_ap). Default 1.0.')
     parser.add_argument('--measured-k-ffn', type=float, default=1.0,
@@ -260,6 +317,21 @@ def main():
                                   ffn_region=args.ffn_region,
                                   ffn_region_scale=args.ffn_region_scale,
                                   global_scale=args.global_scale,
+                                  ds_conv_weight=args.ds_conv_weight,
+                                  attn_tail_start=args.attn_tail_start,
+                                  attn_tail_scale=args.attn_tail_scale,
+                                  attn_head_end=args.attn_head_end,
+                                  attn_head_scale=args.attn_head_scale,
+                                  ffn_tail_start=args.ffn_tail_start,
+                                  ffn_tail_scale=args.ffn_tail_scale,
+                                  ffn_head_end=args.ffn_head_end,
+                                  ffn_head_scale=args.ffn_head_scale,
+                                  attn_last_scale=args.attn_last_scale,
+                                  attn_ramp_start=args.attn_ramp_start,
+                                  attn_plateau_weight=args.attn_plateau_weight,
+                                  attn_ramp_hi=args.attn_ramp_hi,
+                                  attn_ramp_lo=args.attn_ramp_lo,
+                                  ffn_last_scale=args.ffn_last_scale,
                                   text_align_additive=args.text_align_additive,
                                   text_align_boost=args.text_align_boost,
                                   discriminability_additive=args.discriminability_additive,
@@ -316,6 +388,27 @@ def main():
         runner.model.set_text_ffn_decay_weights(
             decay_start=args.text_ffn_decay_start,
             min_weight=args.text_ffn_decay_min,
+        )
+    elif args.text_late_emphasis:
+        runner.model.set_text_late_emphasis(
+            late_start=args.text_late_start,
+            early_scale=args.text_early_scale,
+        )
+    elif args.text_ffn_region_suppress:
+        runner.model.set_text_ffn_region_suppress(
+            ffn_start=args.text_ffn_region_start,
+            ffn_end=args.text_ffn_region_end,
+            ffn_scale=args.text_ffn_region_scale,
+        )
+    elif args.text_late_attn_decay:
+        runner.model.set_text_late_attn_decay(
+            decay_start=args.text_late_attn_decay_start,
+            min_weight=args.text_late_attn_decay_min,
+        )
+    elif args.text_early_attn_suppress:
+        runner.model.set_text_early_attn_suppress(
+            suppress_end=args.text_early_attn_end,
+            early_scale=args.text_early_attn_scale,
         )
 
     results = runner.test()

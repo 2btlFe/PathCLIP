@@ -337,7 +337,7 @@ class Transformer(nn.Module):
             paths[f'Layer_{idx}_attn'] = attn_path
             paths[f'Layer_{idx}_ffn']  = ffn_path
             x = x + attn_path + ffn_path
-
+        
         if active_text_paths is not None:
             # Binary selection mode
             selected = [paths[k] for k in active_text_paths if k in paths]
@@ -397,6 +397,7 @@ class VisionTransformer(nn.Module):
         self.active_paths = None  # if set, only these path keys contribute to s
         self.weight_policy = None    # PathWeightPolicy instance or None
         self.text_features_for_policy = None  # (Q, D) for text-conditioned policies
+        self.path_ln_normalize = False  # if True, normalize each path delta with last block's LN before weighted sum, then re-normalize
 
         self.conv1 = nn.Conv2d(in_channels=3, out_channels=width, kernel_size=patch_size, stride=patch_size, bias=False)
 
@@ -597,9 +598,9 @@ class VisionTransformer(nn.Module):
             weights = self.weight_policy.compute_weights(paths, self.text_features_for_policy, cls_attn=cls_attn_map)
             s = PathWeightPolicy.weighted_sum(paths, weights)
         elif self.active_paths is None:
-            s = sum(paths.values())
+            s = sum(paths_for_policy.values())
         else:
-            active_vals = [v for k, v in paths.items() if k in self.active_paths]
+            active_vals = [v for k, v in paths_for_policy.items() if k in self.active_paths]
             s = sum(active_vals) if active_vals else torch.zeros_like(x)
         
         for blk in self.transformer.resblocks[-1:]:
