@@ -152,6 +152,66 @@ class ProxyCLIPSegmentation(BaseSegmentor):
         self.query_features = self._encode_query_features(self._query_words)
         self.dtype = self.query_features.dtype
 
+    def set_text_ffn_region_suppress(self, ffn_start=0, ffn_end=6, ffn_scale=0.5):
+        """Suppress FFN paths in layers [ffn_start, ffn_end) by ffn_scale; attn unchanged."""
+        n_layers = len(self.clip.transformer.resblocks)
+        weights = {'embed': 1.0}
+        for i in range(n_layers):
+            weights[f'Layer_{i}_attn'] = 1.0
+            weights[f'Layer_{i}_ffn'] = ffn_scale if ffn_start <= i < ffn_end else 1.0
+        self.clip.transformer.active_text_paths = None
+        self.clip.transformer.text_path_weights = weights
+        self.query_features = self._encode_query_features(self._query_words)
+        self.dtype = self.query_features.dtype
+
+    def set_text_late_attn_decay(self, decay_start=8, min_weight=0.2):
+        """Linearly reduce late attn weights; FFN unchanged.
+        Mirror of set_text_ffn_decay_weights but for attn paths.
+        """
+        n_layers = len(self.clip.transformer.resblocks)
+        n_late = n_layers - decay_start
+        weights = {'embed': 1.0}
+        for i in range(n_layers):
+            if i < decay_start:
+                weights[f'Layer_{i}_attn'] = 1.0
+            else:
+                t = (i - decay_start + 1) / n_late
+                weights[f'Layer_{i}_attn'] = max(0.0, 1.0 - (1.0 - min_weight) * t)
+            weights[f'Layer_{i}_ffn'] = 1.0
+        self.clip.transformer.active_text_paths = None
+        self.clip.transformer.text_path_weights = weights
+        self.query_features = self._encode_query_features(self._query_words)
+        self.dtype = self.query_features.dtype
+
+    def set_text_early_attn_suppress(self, suppress_end=6, early_scale=0.5):
+        """Suppress early attn layers (j < suppress_end) by early_scale; FFN unchanged.
+        Tests whether early cross-token context in text is necessary.
+        """
+        n_layers = len(self.clip.transformer.resblocks)
+        weights = {'embed': 1.0}
+        for i in range(n_layers):
+            weights[f'Layer_{i}_attn'] = early_scale if i < suppress_end else 1.0
+            weights[f'Layer_{i}_ffn'] = 1.0
+        self.clip.transformer.active_text_paths = None
+        self.clip.transformer.text_path_weights = weights
+        self.query_features = self._encode_query_features(self._query_words)
+        self.dtype = self.query_features.dtype
+
+    def set_text_late_emphasis(self, late_start=8, early_scale=0.5):
+        """Suppress early text layers uniformly; later layers stay at 1.0.
+        Hypothesis: later layers hold more semantic context for the EOT token.
+        """
+        n_layers = len(self.clip.transformer.resblocks)
+        weights = {'embed': early_scale}
+        for i in range(n_layers):
+            s = 1.0 if i >= late_start else early_scale
+            weights[f'Layer_{i}_attn'] = s
+            weights[f'Layer_{i}_ffn'] = s
+        self.clip.transformer.active_text_paths = None
+        self.clip.transformer.text_path_weights = weights
+        self.query_features = self._encode_query_features(self._query_words)
+        self.dtype = self.query_features.dtype
+
     @torch.no_grad()
     def forward_feature(self, img, logit_size=None):
         if type(img) == list:

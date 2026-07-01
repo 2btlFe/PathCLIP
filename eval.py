@@ -202,6 +202,32 @@ def parse_args():
                         help='Layer index where text FFN decay begins (default 8).')
     parser.add_argument('--text-ffn-decay-min', type=float, default=0.2,
                         help='Minimum FFN weight at the last layer (default 0.2).')
+    parser.add_argument('--text-late-emphasis', action='store_true',
+                        help='Suppress early text layers uniformly; layers >= text-late-start stay at 1.0.')
+    parser.add_argument('--text-late-start', type=int, default=8,
+                        help='First layer index for late emphasis (default 8).')
+    parser.add_argument('--text-early-scale', type=float, default=0.5,
+                        help='Weight multiplier for text layers < text-late-start (default 0.5).')
+    parser.add_argument('--text-ffn-region-suppress', action='store_true',
+                        help='Suppress text FFN in [text-ffn-region-start, text-ffn-region-end) by text-ffn-region-scale.')
+    parser.add_argument('--text-ffn-region-start', type=int, default=0,
+                        help='First layer (inclusive) for text FFN region suppress (default 0).')
+    parser.add_argument('--text-ffn-region-end', type=int, default=6,
+                        help='Last layer (exclusive) for text FFN region suppress (default 6).')
+    parser.add_argument('--text-ffn-region-scale', type=float, default=0.5,
+                        help='Multiplier for text FFN in suppressed region (default 0.5).')
+    parser.add_argument('--text-late-attn-decay', action='store_true',
+                        help='Linearly reduce late attn weights in text encoder; FFN unchanged.')
+    parser.add_argument('--text-late-attn-decay-start', type=int, default=8,
+                        help='Layer index where text attn decay begins (default 8).')
+    parser.add_argument('--text-late-attn-decay-min', type=float, default=0.2,
+                        help='Minimum attn weight at the last layer (default 0.2).')
+    parser.add_argument('--text-early-attn-suppress', action='store_true',
+                        help='Suppress early attn layers (j < text-early-attn-end) in text encoder; FFN unchanged.')
+    parser.add_argument('--text-early-attn-end', type=int, default=6,
+                        help='First layer NOT suppressed for early attn suppress (default 6).')
+    parser.add_argument('--text-early-attn-scale', type=float, default=0.5,
+                        help='Multiplier for early text attn layers (default 0.5).')
     parser.add_argument('--measured-k-attn', type=float, default=1.0,
                         help='MeasuredBoost: max additive boost for attn paths (scaled by normalized locality_ap). Default 1.0.')
     parser.add_argument('--measured-k-ffn', type=float, default=1.0,
@@ -362,6 +388,27 @@ def main():
         runner.model.set_text_ffn_decay_weights(
             decay_start=args.text_ffn_decay_start,
             min_weight=args.text_ffn_decay_min,
+        )
+    elif args.text_late_emphasis:
+        runner.model.set_text_late_emphasis(
+            late_start=args.text_late_start,
+            early_scale=args.text_early_scale,
+        )
+    elif args.text_ffn_region_suppress:
+        runner.model.set_text_ffn_region_suppress(
+            ffn_start=args.text_ffn_region_start,
+            ffn_end=args.text_ffn_region_end,
+            ffn_scale=args.text_ffn_region_scale,
+        )
+    elif args.text_late_attn_decay:
+        runner.model.set_text_late_attn_decay(
+            decay_start=args.text_late_attn_decay_start,
+            min_weight=args.text_late_attn_decay_min,
+        )
+    elif args.text_early_attn_suppress:
+        runner.model.set_text_early_attn_suppress(
+            suppress_end=args.text_early_attn_end,
+            early_scale=args.text_early_attn_scale,
         )
 
     results = runner.test()
