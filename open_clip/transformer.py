@@ -337,7 +337,7 @@ class Transformer(nn.Module):
             paths[f'Layer_{idx}_attn'] = attn_path
             paths[f'Layer_{idx}_ffn']  = ffn_path
             x = x + attn_path + ffn_path
-        
+
         if active_text_paths is not None:
             # Binary selection mode
             selected = [paths[k] for k in active_text_paths if k in paths]
@@ -598,9 +598,9 @@ class VisionTransformer(nn.Module):
             weights = self.weight_policy.compute_weights(paths, self.text_features_for_policy, cls_attn=cls_attn_map)
             s = PathWeightPolicy.weighted_sum(paths, weights)
         elif self.active_paths is None:
-            s = sum(paths_for_policy.values())
+            s = sum(paths.values())
         else:
-            active_vals = [v for k, v in paths_for_policy.items() if k in self.active_paths]
+            active_vals = [v for k, v in paths.items() if k in self.active_paths]
             s = sum(active_vals) if active_vals else torch.zeros_like(x)
         
         for blk in self.transformer.resblocks[-1:]:
@@ -685,8 +685,8 @@ class VisionTransformer(nn.Module):
             if clip_type == 'ClearCLIP':
                 attn_scores = torch.bmm(q_p, q_p.transpose(1, 2)) * scale
             elif clip_type == 'SCLIP':
-                q_attn = torch.bmm(q_p, q_p.transpose(1, 2)) * scale
-                k_attn = torch.bmm(k_p, k_p.transpose(1, 2)) * scale
+                q_attn = torch.bmm(q, q.transpose(1, 2)) * scale
+                k_attn = torch.bmm(k, k.transpose(1, 2)) * scale
                 attn_weights = F.softmax(q_attn, dim=-1) + F.softmax(k_attn, dim=-1)
                     
             elif clip_type == 'MaskCLIP':
