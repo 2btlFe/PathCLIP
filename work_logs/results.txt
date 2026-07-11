@@ -7918,3 +7918,11 @@ Model: ViT-B/16
 CLIP: openai
 VFM: dino
 Dataset: PascalVOCDataset
+cfg_voc21
+aAcc: 83.93
+mIoU: 55.03
+mAcc: 78.18
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOCDataset
