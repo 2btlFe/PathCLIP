@@ -6,7 +6,7 @@ default_hooks = dict(
     param_scheduler=dict(type='ParamSchedulerHook'),
     sampler_seed=dict(type='DistSamplerSeedHook'),
     timer=dict(type='IterTimerHook'),
-    visualization=dict(interval=5, type='SegVisualizationHook'))
+    visualization=dict(interval=1, type='SegVisualizationHook'))
 default_scope = 'mmseg'
 env_cfg = dict(
     cudnn_benchmark=True,
@@ -17,10 +17,14 @@ load_from = None
 log_level = 'INFO'
 log_processor = dict(by_epoch=False)
 model = dict(
+    attn_type='proxyclip',
     checkpoint=None,
-    clip_type='openai',
-    model_type='ViT-B/16',
-    name_path='./configs/cls_context59.txt',
+    clip_type='laion2b_s32b_b79k',
+    logit_scale=40,
+    model_type='ViT-H-14',
+    name_path='./configs/vith_proxyclip_config/cls_context59.txt',
+    slide_crop=336,
+    slide_stride=112,
     type='ProxyCLIPSegmentation',
     vfm_model='dino')
 resume = False

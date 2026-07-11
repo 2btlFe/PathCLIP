@@ -1,0 +1,65 @@
+{
+  "baseline": {
+    "super_align": 0.682644974617731,
+    "intra_super_sim": 0.6440542644145442,
+    "inter_super_sim": 0.5589482840502037,
+    "hier_ratio": 1.1522609207199863,
+    "inter_cls_sim": 0.5796168446540833
+  },
+  "full_FFN": {
+    "super_align": 0.8199458434468224,
+    "intra_super_sim": 0.8044420083363851,
+    "inter_super_sim": 0.7557005709822073,
+    "hier_ratio": 1.064498346601521,
+    "inter_cls_sim": 0.7675377726554871
+  },
+  "full_Attn": {
+    "super_align": 0.8982196223168146,
+    "intra_super_sim": 0.8545794557122623,
+    "inter_super_sim": 0.8379854889785718,
+    "hier_ratio": 1.0198022125107644,
+    "inter_cls_sim": 0.8420154452323914
+  },
+  "FFN_early": {
+    "super_align": 0.9242664916174752,
+    "intra_super_sim": 0.927470907276752,
+    "inter_super_sim": 0.8984905668774491,
+    "hier_ratio": 1.032254473744804,
+    "inter_cls_sim": 0.905528724193573
+  },
+  "Attn_early": {
+    "super_align": 0.8539753471102033,
+    "intra_super_sim": 0.8559804734061746,
+    "inter_super_sim": 0.8142026850262528,
+    "hier_ratio": 1.0513112878994924,
+    "inter_cls_sim": 0.8243487477302551
+  },
+  "FFN_mid": {
+    "super_align": 0.8465700092769805,
+    "intra_super_sim": 0.8585816434785432,
+    "inter_super_sim": 0.7992729259736883,
+    "hier_ratio": 1.074203336028934,
+    "inter_cls_sim": 0.8136764764785767
+  },
+  "Attn_mid": {
+    "super_align": 0.8074221838088262,
+    "intra_super_sim": 0.7729816214711058,
+    "inter_super_sim": 0.6872025413333245,
+    "hier_ratio": 1.1248235781715112,
+    "inter_cls_sim": 0.7080345749855042
+  },
+  "FFN_late": {
+    "super_align": 0.8497058096386138,
+    "intra_super_sim": 0.8239208541664422,
+    "inter_super_sim": 0.7907533986763384,
+    "hier_ratio": 1.0419441200576862,
+    "inter_cls_sim": 0.7988083362579346
+  },
+  "Attn_late": {
+    "super_align": 0.9358250073024205,
+    "intra_super_sim": 0.9055454099879545,
+    "inter_super_sim": 0.9046194474652128,
+    "hier_ratio": 1.0010235934296308,
+    "inter_cls_sim": 0.9048444032669067
+  }
+}

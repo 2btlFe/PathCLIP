@@ -594,13 +594,65 @@ class VisionTransformer(nn.Module):
             paths[f'Layer_{idx}_ffn'] = ffn_path
             x = x + attn_path + ffn_path
         
-        if self.weight_policy is not None:
+        vis_ms = getattr(self, 'vis_start_layer', None)
+        vis_attn_ms = getattr(self, 'vis_attn_start_layer', None)
+        vis_attn_me = getattr(self, 'vis_attn_end_layer', None)
+        vis_ffn_ms  = getattr(self, 'vis_ffn_start_layer', None)
+        vis_ffn_me  = getattr(self, 'vis_ffn_end_layer', None)
+        use_split = (vis_attn_ms is not None) or (vis_ffn_ms is not None)
+
+        if use_split:
+            # Split-window mode: independent rectangular windows for attn and ffn.
+            # Layers inside [start, end) get weight 1.0; outside get 0.
+            # Falls back to vis_start_layer telescoping for whichever side is unspecified.
+            attn_probe = dict(getattr(self, 'vis_attn_probes', []))
+            ffn_probe  = dict(getattr(self, 'vis_ffn_probes',  []))
+            n_blks = len(self.transformer.resblocks) - 1
+            s = paths['conv'].clone()  # conv always included at weight 1.0
+            for j in range(n_blks):
+                # attn weight
+                if vis_attn_ms is not None:
+                    w_attn = 1.0 if vis_attn_ms <= j < vis_attn_me else 0.0
+                elif vis_ms is not None:
+                    vis_me_val = self.vis_end_layer
+                    w_attn = float((vis_me_val - vis_ms) if j <= vis_ms else (vis_me_val - j if j < vis_me_val else 0))
+                else:
+                    w_attn = 1.0
+                # ffn weight
+                if vis_ffn_ms is not None:
+                    w_ffn = 1.0 if vis_ffn_ms <= j < vis_ffn_me else 0.0
+                elif vis_ms is not None:
+                    vis_me_val = self.vis_end_layer
+                    w_ffn = float((vis_me_val - vis_ms) if j <= vis_ms else (vis_me_val - j if j < vis_me_val else 0))
+                else:
+                    w_ffn = 1.0
+                w_attn *= attn_probe.get(j, 1.0)
+                w_ffn  *= ffn_probe.get(j, 1.0)
+                if w_attn != 0.0:
+                    s = s + w_attn * paths[f'Layer_{j}_attn']
+                if w_ffn != 0.0:
+                    s = s + w_ffn * paths[f'Layer_{j}_ffn']
+        elif vis_ms is not None:
+            vis_me = self.vis_end_layer
+            attn_probe = dict(getattr(self, 'vis_attn_probes', []))
+            ffn_probe  = dict(getattr(self, 'vis_ffn_probes',  []))
+            n_blks = len(self.transformer.resblocks) - 1
+            attn_deltas = [paths[f'Layer_{j}_attn'] for j in range(n_blks)]
+            ffn_deltas  = [paths[f'Layer_{j}_ffn']  for j in range(n_blks)]
+            s = (vis_me - vis_ms) * paths['conv']
+            for j in range(n_blks):
+                c_j = (vis_me - vis_ms) if j <= vis_ms else (vis_me - j if j < vis_me else 0)
+                if c_j == 0:
+                    continue
+                s = s + c_j * attn_probe.get(j, 1.0) * attn_deltas[j] \
+                      + c_j * ffn_probe.get(j, 1.0)  * ffn_deltas[j]
+        elif self.weight_policy is not None:
             weights = self.weight_policy.compute_weights(paths, self.text_features_for_policy, cls_attn=cls_attn_map)
             s = PathWeightPolicy.weighted_sum(paths, weights)
         elif self.active_paths is None:
-            s = sum(paths_for_policy.values())
+            s = sum(paths.values())
         else:
-            active_vals = [v for k, v in paths_for_policy.items() if k in self.active_paths]
+            active_vals = [v for k, v in paths.items() if k in self.active_paths]
             s = sum(active_vals) if active_vals else torch.zeros_like(x)
         
         for blk in self.transformer.resblocks[-1:]:

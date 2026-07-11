@@ -11228,3 +11228,210 @@ after_run:
 07/01 06:09:11 - mmengine - INFO - Iter(test) [3550/5000]    eta: 0:03:26  time: 0.1419  data_time: 0.0018  memory: 1319  
 07/01 06:09:18 - mmengine - INFO - Iter(test) [3600/5000]    eta: 0:03:19  time: 0.1325  data_time: 0.0018  memory: 1420  
 07/01 06:09:25 - mmengine - INFO - Iter(test) [3650/5000]    eta: 0:03:11  time: 0.1413  data_time: 0.0016  memory: 1435  
+07/01 06:09:32 - mmengine - INFO - Iter(test) [3700/5000]    eta: 0:03:04  time: 0.1507  data_time: 0.0017  memory: 1629  
+07/01 06:09:39 - mmengine - INFO - Iter(test) [3750/5000]    eta: 0:02:57  time: 0.1331  data_time: 0.0016  memory: 1412  
+07/01 06:09:46 - mmengine - INFO - Iter(test) [3800/5000]    eta: 0:02:50  time: 0.1415  data_time: 0.0016  memory: 1641  
+07/01 06:09:53 - mmengine - INFO - Iter(test) [3850/5000]    eta: 0:02:43  time: 0.1377  data_time: 0.0016  memory: 1420  
+07/01 06:10:01 - mmengine - INFO - Iter(test) [3900/5000]    eta: 0:02:36  time: 0.1420  data_time: 0.0016  memory: 2711  
+07/01 06:10:08 - mmengine - INFO - Iter(test) [3950/5000]    eta: 0:02:29  time: 0.1422  data_time: 0.0017  memory: 1427  
+07/01 06:10:15 - mmengine - INFO - Iter(test) [4000/5000]    eta: 0:02:22  time: 0.1422  data_time: 0.0017  memory: 2492  
+07/01 06:10:22 - mmengine - INFO - Iter(test) [4050/5000]    eta: 0:02:15  time: 0.1426  data_time: 0.0018  memory: 1419  
+07/01 06:10:29 - mmengine - INFO - Iter(test) [4100/5000]    eta: 0:02:08  time: 0.1499  data_time: 0.0016  memory: 1264  
+07/01 06:10:36 - mmengine - INFO - Iter(test) [4150/5000]    eta: 0:02:00  time: 0.1203  data_time: 0.0016  memory: 1416  
+07/01 06:10:43 - mmengine - INFO - Iter(test) [4200/5000]    eta: 0:01:53  time: 0.1377  data_time: 0.0016  memory: 1418  
+07/01 06:10:51 - mmengine - INFO - Iter(test) [4250/5000]    eta: 0:01:46  time: 0.1380  data_time: 0.0017  memory: 2704  
+07/01 06:10:58 - mmengine - INFO - Iter(test) [4300/5000]    eta: 0:01:39  time: 0.1461  data_time: 0.0016  memory: 1849  
+07/01 06:11:05 - mmengine - INFO - Iter(test) [4350/5000]    eta: 0:01:32  time: 0.1551  data_time: 0.0016  memory: 1865  
+07/01 06:11:12 - mmengine - INFO - Iter(test) [4400/5000]    eta: 0:01:25  time: 0.1594  data_time: 0.0016  memory: 1647  
+07/01 06:11:19 - mmengine - INFO - Iter(test) [4450/5000]    eta: 0:01:18  time: 0.1593  data_time: 0.0016  memory: 1638  
+07/01 06:11:26 - mmengine - INFO - Iter(test) [4500/5000]    eta: 0:01:11  time: 0.1454  data_time: 0.0016  memory: 1636  
+07/01 06:11:33 - mmengine - INFO - Iter(test) [4550/5000]    eta: 0:01:04  time: 0.1514  data_time: 0.0016  memory: 2078  
+07/01 06:11:41 - mmengine - INFO - Iter(test) [4600/5000]    eta: 0:00:56  time: 0.1554  data_time: 0.0016  memory: 1418  
+07/01 06:11:48 - mmengine - INFO - Iter(test) [4650/5000]    eta: 0:00:49  time: 0.1559  data_time: 0.0017  memory: 1419  
+07/01 06:11:55 - mmengine - INFO - Iter(test) [4700/5000]    eta: 0:00:42  time: 0.1551  data_time: 0.0016  memory: 1635  
+07/01 06:12:02 - mmengine - INFO - Iter(test) [4750/5000]    eta: 0:00:35  time: 0.1412  data_time: 0.0016  memory: 1634  
+07/01 06:12:09 - mmengine - INFO - Iter(test) [4800/5000]    eta: 0:00:28  time: 0.1468  data_time: 0.0016  memory: 1857  
+07/01 06:12:16 - mmengine - INFO - Iter(test) [4850/5000]    eta: 0:00:21  time: 0.1552  data_time: 0.0016  memory: 1334  
+07/01 06:12:23 - mmengine - INFO - Iter(test) [4900/5000]    eta: 0:00:14  time: 0.1336  data_time: 0.0016  memory: 1630  
+07/01 06:12:30 - mmengine - INFO - Iter(test) [4950/5000]    eta: 0:00:07  time: 0.1600  data_time: 0.0016  memory: 1264  
+07/01 06:12:38 - mmengine - INFO - Iter(test) [5000/5000]    eta: 0:00:00  time: 0.1454  data_time: 0.0016  memory: 1642  
+07/01 06:12:38 - mmengine - INFO - per class results:
+07/01 06:12:38 - mmengine - INFO - 
++------------------+-------+-------+
+|      Class       |  IoU  |  Acc  |
++------------------+-------+-------+
+|      person      |  30.7 |  31.7 |
+|     bicycle      |  44.6 | 88.47 |
+|       car        | 50.56 | 72.28 |
+|    motorcycle    | 65.09 | 83.66 |
+|     airplane     | 44.81 | 90.73 |
+|       bus        | 64.22 | 88.05 |
+|      train       | 56.46 | 75.74 |
+|      truck       | 40.19 | 66.33 |
+|       boat       | 35.15 | 79.41 |
+|  traffic light   | 21.09 | 82.51 |
+|   fire hydrant   | 59.44 | 88.11 |
+|    stop sign     | 50.14 | 96.92 |
+|  parking meter   | 29.01 | 59.81 |
+|      bench       | 35.08 |  41.4 |
+|       bird       | 57.87 | 86.84 |
+|       cat        | 79.12 | 95.79 |
+|       dog        | 70.87 | 86.95 |
+|      horse       | 33.36 | 96.01 |
+|      sheep       | 67.34 | 92.51 |
+|       cow        | 57.21 | 85.75 |
+|     elephant     | 82.69 | 93.52 |
+|       bear       |  77.2 | 91.84 |
+|      zebra       | 69.33 | 82.56 |
+|     giraffe      | 70.66 | 86.68 |
+|     backpack     | 10.35 | 71.19 |
+|     umbrella     | 62.84 | 74.54 |
+|     handbag      | 17.38 | 31.82 |
+|       tie        |  0.98 | 69.79 |
+|     suitcase     | 60.37 |  71.3 |
+|     frisbee      | 48.45 | 59.93 |
+|       skis       |  6.68 | 77.95 |
+|    snowboard     |  3.49 | 25.92 |
+|   sports ball    |  1.08 | 84.36 |
+|       kite       | 36.52 | 59.98 |
+|   baseball bat   |  4.46 | 73.36 |
+|  baseball glove  |  6.46 | 88.49 |
+|    skateboard    | 11.82 | 64.53 |
+|    surfboard     | 18.16 | 80.32 |
+|  tennis racket   |  7.59 | 90.13 |
+|      bottle      |  30.1 | 42.26 |
+|    wine glass    | 22.17 | 80.78 |
+|       cup        | 19.41 | 24.94 |
+|       fork       | 16.51 | 52.92 |
+|      knife       | 13.63 | 25.97 |
+|      spoon       | 14.12 | 37.73 |
+|       bowl       |  8.78 |  9.76 |
+|      banana      | 47.08 | 80.88 |
+|      apple       | 26.96 |  54.4 |
+|     sandwich     |  34.9 | 66.37 |
+|      orange      | 23.62 |  52.0 |
+|     broccoli     | 42.42 | 56.66 |
+|      carrot      | 35.58 | 40.63 |
+|     hot dog      |  38.2 | 52.36 |
+|      pizza       | 54.33 | 85.59 |
+|      donut       | 46.25 | 84.52 |
+|       cake       | 49.99 | 75.58 |
+|      chair       | 25.32 | 33.92 |
+|      couch       | 47.45 | 76.26 |
+|   potted plant   |  2.59 |  2.66 |
+|       bed        | 50.14 | 64.35 |
+|   dining table   | 20.94 | 26.36 |
+|      toilet      | 20.92 | 82.01 |
+|        tv        | 23.85 | 36.16 |
+|      laptop      | 52.83 | 76.57 |
+|      mouse       |  33.1 | 55.94 |
+|      remote      | 26.62 | 54.13 |
+|     keyboard     | 49.29 | 65.34 |
+|    cell phone    |  33.3 | 53.98 |
+|    microwave     | 27.84 | 47.86 |
+|       oven       | 26.05 |  64.1 |
+|     toaster      | 10.07 | 80.41 |
+|       sink       | 24.13 | 70.34 |
+|   refrigerator   | 31.99 | 78.63 |
+|       book       |  37.6 | 49.29 |
+|      clock       |  32.8 | 90.32 |
+|       vase       | 29.23 | 34.94 |
+|     scissors     | 35.84 |  65.1 |
+|    teddy bear    | 66.95 | 75.77 |
+|    hair drier    |  3.24 | 14.73 |
+|    toothbrush    |  16.7 | 82.94 |
+|      banner      |  20.5 | 40.67 |
+|     blanket      |  9.9  |  21.4 |
+|      branch      |  7.56 |  9.8  |
+|      bridge      | 26.99 | 54.43 |
+|  building-other  | 27.21 | 30.73 |
+|       bush       | 15.23 | 24.64 |
+|     cabinet      | 10.49 | 13.35 |
+|       cage       |  7.03 |  8.52 |
+|    cardboard     |  9.62 | 10.72 |
+|      carpet      | 37.63 | 50.14 |
+|  ceiling-other   | 35.67 | 63.52 |
+|   ceiling-tile   |  0.0  |  0.0  |
+|      cloth       |  1.17 |  5.1  |
+|     clothes      |  4.34 | 19.29 |
+|      clouds      | 41.11 | 56.09 |
+|     counter      |  5.21 |  6.4  |
+|     cupboard     |  1.18 | 25.42 |
+|     curtain      | 41.36 | 48.59 |
+|    desk-stuff    | 16.57 | 38.68 |
+|       dirt       | 25.61 | 40.31 |
+|    door-stuff    | 19.97 | 48.89 |
+|      fence       | 25.63 | 38.58 |
+|   floor-marble   |  1.92 |  3.23 |
+|   floor-other    | 10.64 | 36.48 |
+|   floor-stone    |  1.54 |  2.14 |
+|    floor-tile    | 11.75 | 12.06 |
+|    floor-wood    | 29.58 | 53.71 |
+|      flower      | 24.74 | 71.07 |
+|       fog        | 12.13 | 14.02 |
+|    food-other    |  9.72 | 63.12 |
+|      fruit       | 21.31 | 69.84 |
+| furniture-other  |  5.44 |  8.35 |
+|      grass       | 55.58 |  79.9 |
+|      gravel      | 17.92 | 37.88 |
+|   ground-other   |  1.61 |  4.62 |
+|       hill       |  9.56 | 30.64 |
+|      house       | 17.69 | 34.51 |
+|      leaves      |  6.28 | 12.85 |
+|      light       | 15.95 | 40.83 |
+|       mat        |  0.13 |  0.34 |
+|      metal       |  0.56 |  0.59 |
+|   mirror-stuff   |  6.6  |  7.53 |
+|       moss       |  0.0  |  0.0  |
+|     mountain     | 41.67 | 61.59 |
+|       mud        |  7.5  | 36.41 |
+|      napkin      | 11.27 | 45.81 |
+|       net        |  3.21 |  7.68 |
+|      paper       | 10.46 | 13.89 |
+|     pavement     | 34.35 | 43.81 |
+|      pillow      |  3.4  | 10.19 |
+|   plant-other    | 10.48 | 25.19 |
+|     plastic      |  2.9  |  2.96 |
+|     platform     |  0.01 |  0.01 |
+|   playingfield   |  0.07 |  0.07 |
+|     railing      |  1.83 |  2.71 |
+|     railroad     |  35.9 | 78.61 |
+|      river       | 36.69 | 69.56 |
+|       road       | 44.77 | 69.86 |
+|       rock       | 36.67 |  48.5 |
+|       roof       | 16.44 | 23.31 |
+|       rug        | 20.89 | 46.85 |
+|      salad       |  5.85 | 53.48 |
+|       sand       | 48.89 | 72.85 |
+|       sea        | 53.28 | 65.27 |
+|      shelf       |  1.25 |  1.31 |
+|    sky-other     |  55.9 | 67.55 |
+|    skyscraper    |  27.6 | 55.75 |
+|       snow       | 69.01 | 80.53 |
+|   solid-other    |  0.0  |  0.0  |
+|      stairs      | 18.66 | 35.01 |
+|      stone       |  6.05 | 15.77 |
+|      straw       |  7.9  |  9.79 |
+| structural-other |  0.16 |  0.26 |
+|      table       |  6.29 |  8.52 |
+|       tent       |  6.28 | 13.29 |
+|  textile-other   |  1.51 |  1.67 |
+|      towel       | 16.17 | 41.52 |
+|       tree       | 54.69 | 66.76 |
+|    vegetable     | 23.12 | 49.54 |
+|    wall-brick    | 26.14 | 38.22 |
+|  wall-concrete   |  2.99 |  3.11 |
+|    wall-other    |  8.92 | 28.43 |
+|    wall-panel    |  0.0  |  0.0  |
+|    wall-stone    | 19.71 | 43.96 |
+|    wall-tile     | 21.75 | 22.48 |
+|    wall-wood     | 13.29 | 15.89 |
+|   water-other    | 15.18 | 36.67 |
+|    waterdrops    |  0.25 |  7.61 |
+|   window-blind   | 14.51 | 15.03 |
+|   window-other   | 28.19 | 51.41 |
+|       wood       | 10.01 | 40.47 |
++------------------+-------+-------+
+07/01 06:12:38 - mmengine - INFO - Iter(test) [5000/5000]    aAcc: 45.4100  mIoU: 25.5800  mAcc: 47.0200  data_time: 0.0017  time: 0.1423
+Done: Ec coco_stuff164k
+====== GPU0 ProxyCLIP EXP2 ALL DONE ======

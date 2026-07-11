@@ -30,7 +30,7 @@ class ProxyCLIPSegmentation(BaseSegmentor):
     def __init__(self, clip_type, model_type, vfm_model, name_path, checkpoint=None, device=torch.device('cuda'),
                  prob_thd=0.0, logit_scale=40, beta=1.2, gamma=3.0, slide_stride=112, slide_crop=336,
                  active_paths=None, attn_type='proxyclip', area_thd=None):
-
+        
         data_preprocessor = SegDataPreProcessor(
             mean=[122.771, 116.746, 104.094],
             std=[68.501, 66.632, 70.323],
@@ -152,13 +152,21 @@ class ProxyCLIPSegmentation(BaseSegmentor):
         self.query_features = self._encode_query_features(self._query_words)
         self.dtype = self.query_features.dtype
 
-    def set_text_ffn_region_suppress(self, ffn_start=0, ffn_end=6, ffn_scale=0.5):
-        """Suppress FFN paths in layers [ffn_start, ffn_end) by ffn_scale; attn unchanged."""
+    def set_text_ffn_region_suppress(self, ffn_start=0, ffn_end=6, ffn_scale=0.5,
+                                      attn_scale=1.0, embed_scale=1.0, ffn_nondrop_scale=1.0):
+        """Suppress FFN paths in layers [ffn_start, ffn_end) by ffn_scale.
+        attn_scale: uniform weight for all attn paths (default 1.0).
+        embed_scale: weight for embed path (default 1.0).
+        ffn_nondrop_scale: weight for FFN layers outside the drop range (default 1.0).
+        """
         n_layers = len(self.clip.transformer.resblocks)
-        weights = {'embed': 1.0}
+        weights = {'embed': embed_scale}
         for i in range(n_layers):
-            weights[f'Layer_{i}_attn'] = 1.0
-            weights[f'Layer_{i}_ffn'] = ffn_scale if ffn_start <= i < ffn_end else 1.0
+            weights[f'Layer_{i}_attn'] = attn_scale
+            if ffn_start <= i < ffn_end:
+                weights[f'Layer_{i}_ffn'] = ffn_scale
+            else:
+                weights[f'Layer_{i}_ffn'] = ffn_nondrop_scale
         self.clip.transformer.active_text_paths = None
         self.clip.transformer.text_path_weights = weights
         self.query_features = self._encode_query_features(self._query_words)

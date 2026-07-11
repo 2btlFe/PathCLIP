@@ -216,6 +216,12 @@ def parse_args():
                         help='Last layer (exclusive) for text FFN region suppress (default 6).')
     parser.add_argument('--text-ffn-region-scale', type=float, default=0.5,
                         help='Multiplier for text FFN in suppressed region (default 0.5).')
+    parser.add_argument('--text-attn-scale', type=float, default=1.0,
+                        help='Uniform multiplier for all text attn paths (default 1.0).')
+    parser.add_argument('--text-embed-scale', type=float, default=1.0,
+                        help='Multiplier for text embed path (default 1.0).')
+    parser.add_argument('--text-ffn-nondrop-scale', type=float, default=1.0,
+                        help='Multiplier for text FFN layers outside the drop range (default 1.0).')
     parser.add_argument('--text-late-attn-decay', action='store_true',
                         help='Linearly reduce late attn weights in text encoder; FFN unchanged.')
     parser.add_argument('--text-late-attn-decay-start', type=int, default=8,
@@ -228,6 +234,23 @@ def parse_args():
                         help='First layer NOT suppressed for early attn suppress (default 6).')
     parser.add_argument('--text-early-attn-scale', type=float, default=0.5,
                         help='Multiplier for early text attn layers (default 0.5).')
+    # Direct visual path ensemble (GLA-CLIP style, bypasses weight_policy)
+    parser.add_argument('--vis-start-layer', type=int, default=None,
+                        help='Visual path ensemble plateau start ms (e.g. 6).')
+    parser.add_argument('--vis-end-layer', type=int, default=None,
+                        help='Visual path ensemble ramp-down end me (e.g. 12).')
+    parser.add_argument('--vis-attn-start-layer', type=int, default=None,
+                        help='Split-window: rectangular window start for attn paths (inclusive).')
+    parser.add_argument('--vis-attn-end-layer', type=int, default=None,
+                        help='Split-window: rectangular window end for attn paths (exclusive).')
+    parser.add_argument('--vis-ffn-start-layer', type=int, default=None,
+                        help='Split-window: rectangular window start for ffn paths (inclusive).')
+    parser.add_argument('--vis-ffn-end-layer', type=int, default=None,
+                        help='Split-window: rectangular window end for ffn paths (exclusive).')
+    parser.add_argument('--vis-attn-probes', type=str, default=None,
+                        help='Per-layer attn scale overrides: "j:scale,j:scale" e.g. "9:0.2,10:0.225".')
+    parser.add_argument('--vis-ffn-probes', type=str, default=None,
+                        help='Per-layer ffn scale overrides: "j:scale,j:scale".')
     parser.add_argument('--measured-k-attn', type=float, default=1.0,
                         help='MeasuredBoost: max additive boost for attn paths (scaled by normalized locality_ap). Default 1.0.')
     parser.add_argument('--measured-k-ffn', type=float, default=1.0,
@@ -380,6 +403,27 @@ def main():
         if args.car_oracle:
             runner.model.oracle_routing = True
 
+    # Direct visual path ensemble (bypasses weight_policy)
+    if args.vis_start_layer is not None:
+        runner.model.clip.visual.vis_start_layer = args.vis_start_layer
+        runner.model.clip.visual.vis_end_layer   = args.vis_end_layer
+    if args.vis_attn_start_layer is not None:
+        runner.model.clip.visual.vis_attn_start_layer = args.vis_attn_start_layer
+        runner.model.clip.visual.vis_attn_end_layer   = args.vis_attn_end_layer
+    if args.vis_ffn_start_layer is not None:
+        runner.model.clip.visual.vis_ffn_start_layer = args.vis_ffn_start_layer
+        runner.model.clip.visual.vis_ffn_end_layer   = args.vis_ffn_end_layer
+    if args.vis_attn_probes is not None:
+        runner.model.clip.visual.vis_attn_probes = [
+            (int(s.split(':')[0]), float(s.split(':')[1]))
+            for s in args.vis_attn_probes.split(',')
+        ]
+    if args.vis_ffn_probes is not None:
+        runner.model.clip.visual.vis_ffn_probes = [
+            (int(s.split(':')[0]), float(s.split(':')[1]))
+            for s in args.vis_ffn_probes.split(',')
+        ]
+
     # Text path ablation: recompute query_features with selected paths
     if args.text_active_paths is not None:
         active_paths = [p.strip() for p in args.text_active_paths.split(',')]
@@ -399,6 +443,9 @@ def main():
             ffn_start=args.text_ffn_region_start,
             ffn_end=args.text_ffn_region_end,
             ffn_scale=args.text_ffn_region_scale,
+            attn_scale=args.text_attn_scale,
+            embed_scale=args.text_embed_scale,
+            ffn_nondrop_scale=args.text_ffn_nondrop_scale,
         )
     elif args.text_late_attn_decay:
         runner.model.set_text_late_attn_decay(
