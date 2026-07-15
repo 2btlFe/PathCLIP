@@ -2,7 +2,8 @@
 """
 path_analysis.py
 
-Visual & Text path analysis for CLIP ViT-B/16, ViT-L/14, ViT-H/14 on VOC21 val.
+Visual & Text path analysis for CLIP ViT-B/16, ViT-L/14, ViT-H/14 on
+ImageNet-S (S50 / S300 / S919) validation.
 
 Visual paths (blocks 0..n-2, all except the last):
   1. Locality AP      — GT-mask cosine-sim AP (intra vs inter-class patch similarity)
@@ -15,9 +16,9 @@ Text paths (all blocks):
   3. Scale (L1)       — mean L1 norm at EoT token position
 
 Usage:
-  python path_analysis.py --model vitb16
-  python path_analysis.py --model vitl14
-  python path_analysis.py --model vith14
+  python path_analysis.py --model vitb16 --dataset-size 50
+  python path_analysis.py --model vitl14 --dataset-size 50
+  python path_analysis.py --model vith14 --dataset-size 300
 """
 
 import os, sys, json, argparse
@@ -32,6 +33,7 @@ from collections import defaultdict
 sys.path.insert(0, '/workspace/ssd0/byeongcheol/pathclip/PathCLIP')
 import open_clip
 from open_clip.path_weight_policy import PathWeightPolicy
+from imagenet_s_utils import IMAGENET_S_ROOTS, build_classes
 
 # ── Model configs ─────────────────────────────────────────────────────────────
 MODELS = {
@@ -41,15 +43,6 @@ MODELS = {
     'vitl14': dict(model_type='ViT-L-14',  pretrained='openai',            crop=336, patch=14),
     'vith14': dict(model_type='ViT-H-14',  pretrained='laion2b_s32b_b79k', crop=336, patch=14),
 }
-
-VOC_DIR = '/workspace/hdd0/byeongcheol/TF_dataset/VOC2012'
-
-VOC21_CLASSES = [
-    'background', 'aeroplane', 'bicycle', 'bird', 'boat', 'bottle', 'bus',
-    'car', 'cat', 'chair', 'cow', 'diningtable', 'dog', 'horse', 'motorbike',
-    'person', 'pottedplant', 'sheep', 'sofa', 'train', 'tvmonitor',
-]
-N_CLS = len(VOC21_CLASSES)
 
 TEMPLATES = ['a photo of a {}.', 'a {}.']
 
@@ -63,13 +56,49 @@ DEVICE = 'cuda'
 
 
 # ── Data loading ──────────────────────────────────────────────────────────────
-def load_data(n, crop, patch):
+def load_data(root, wnids, n, crop, patch, include_background=True):
+    """
+    ImageNet-S segmentation masks are RGB PNGs encoding
+    label = R + G*256 :  0 = background, 1..len(wnids) = rank of the image's
+    own synset in `wnids` (sorted), any other value (typically 1000) marks an
+    unlabeled/"other object" pixel and is remapped to the ignore value 255
+    (same convention downstream code already uses for VOC's 255).
+
+    If include_background=False, background pixels (raw label 0) are treated
+    as ignore too (there's no 'background' text prompt to score them against),
+    and foreground labels are shifted down by 1 (1..n_fg -> 0..n_fg-1) so they
+    line up with a `classes` list that has no leading 'background' entry — see
+    imagenet_s_utils.build_classes(..., include_background=False).
+
+    Also returns `masks_locality`, an *always-with-background* variant (0=bg,
+    1..n_fg=fg, unshifted) used only for the Locality-AP metric. ImageNet-S
+    labels exactly one foreground synset per image (unlike VOC/COCO), so once
+    background is dropped from `masks_clip` almost every image has only a
+    single valid label left — there is no same-image "different class" pixel
+    to serve as a negative, and Locality AP silently collapses to ~0 over an
+    ~1%-of-images sample. `masks_locality` keeps the foreground/background
+    boundary (which *is* present in essentially every image) as the same-image
+    contrast signal instead, regardless of `include_background`.
+
+    Images are drawn round-robin across classes so a truncated `n` still
+    covers every class instead of only the first few (alphabetically).
+    """
     grid      = crop // patch
     dino_grid = crop // 8
+    n_fg      = len(wnids)
 
-    txt = os.path.join(VOC_DIR, 'ImageSets', 'Segmentation', 'val.txt')
-    with open(txt) as f:
-        names = [l.strip() for l in f][:n]
+    val_dir = os.path.join(root, 'validation')
+    seg_dir = os.path.join(root, 'validation-segmentation')
+
+    per_class = {w: sorted(os.listdir(os.path.join(val_dir, w))) for w in wnids}
+    order, i  = [], 0
+    while any(i < len(fs) for fs in per_class.values()):
+        for w in wnids:
+            if i < len(per_class[w]):
+                order.append((w, per_class[w][i]))
+        i += 1
+    if n and n > 0:
+        order = order[:n]
 
     img_tfm = transforms.Compose([
         transforms.Resize((crop, crop)),
@@ -77,19 +106,33 @@ def load_data(n, crop, patch):
         transforms.Normalize(CLIP_MEAN.tolist(), CLIP_STD.tolist()),
     ])
 
-    imgs, masks_clip, masks_dino = [], [], []
-    for name in names:
-        ip = os.path.join(VOC_DIR, 'JPEGImages',        f'{name}.jpg')
-        mp = os.path.join(VOC_DIR, 'SegmentationClass', f'{name}.png')
+    imgs, masks_clip, masks_dino, masks_locality = [], [], [], []
+    for w, fname in order:
+        ip = os.path.join(val_dir, w, fname)
+        mp = os.path.join(seg_dir, w, os.path.splitext(fname)[0] + '.png')
         if not (os.path.exists(ip) and os.path.exists(mp)):
             continue
         imgs.append(img_tfm(Image.open(ip).convert('RGB')))
-        m = Image.open(mp)
+
+        seg   = np.array(Image.open(mp).convert('RGB'))
+        raw   = seg[..., 0].astype(np.int32) + seg[..., 1].astype(np.int32) * 256
+
+        loc_label = raw.copy()
+        loc_label[(loc_label < 0) | (loc_label > n_fg)] = 255
+        m_loc = Image.fromarray(loc_label.astype(np.uint8), mode='L')
+        masks_locality.append(np.array(m_loc.resize((grid, grid), Image.NEAREST)))
+
+        if include_background:
+            label = loc_label
+        else:
+            fg = (raw >= 1) & (raw <= n_fg)
+            label = np.where(fg, raw - 1, 255)
+        m = Image.fromarray(label.astype(np.uint8), mode='L')
         masks_clip.append(np.array(m.resize((grid,      grid),      Image.NEAREST)))
         masks_dino.append(np.array(m.resize((dino_grid, dino_grid), Image.NEAREST)))
 
-    print(f'  Loaded {len(imgs)} images  clip_grid={grid}  dino_grid={dino_grid}')
-    return imgs, masks_clip, masks_dino
+    print(f'  Loaded {len(imgs)} images  clip_grid={grid}  dino_grid={dino_grid}  n_fg_classes={n_fg}')
+    return imgs, masks_clip, masks_dino, masks_locality
 
 
 # ── Path key lists ────────────────────────────────────────────────────────────
@@ -150,33 +193,34 @@ def pixel_acc(logits, masks):
 
 # ── Text path capture (manual forward) ───────────────────────────────────────
 @torch.no_grad()
-def encode_text_capture(model, tokenizer):
+def encode_text_capture(model, tokenizer, classes):
     """
-    Manual forward of text encoder for all 21 VOC classes (first template).
-    Transformer operates in LND; paths are stored as NLD (21, n_ctx, D_int).
+    Manual forward of text encoder for all classes (first template).
+    Transformer operates in LND; paths are stored as NLD (N_cls, n_ctx, D_int).
 
     Returns:
-      feats      : (21, D_emb) normalized on CPU
-      paths_dict : {key -> (21, n_ctx, D_int)} NLD on CPU
-      eot_idx    : (21,) int  EoT token index per class
+      feats      : (N_cls, D_emb) normalized on CPU
+      paths_dict : {key -> (N_cls, n_ctx, D_int)} NLD on CPU
+      eot_idx    : (N_cls,) int  EoT token index per class
     """
+    n_cls       = len(classes)
     transformer = model.transformer
     cast_dtype  = transformer.get_cast_dtype()
 
-    toks_list = [tokenizer(TEMPLATES[0].format(cls))[0] for cls in VOC21_CLASSES]
-    tokens    = torch.stack(toks_list).to(DEVICE)          # (21, n_ctx)
-    eot_idx   = tokens.argmax(dim=-1).cpu()                # (21,)
+    toks_list = [tokenizer(TEMPLATES[0].format(cls))[0] for cls in classes]
+    tokens    = torch.stack(toks_list).to(DEVICE)          # (N_cls, n_ctx)
+    eot_idx   = tokens.argmax(dim=-1).cpu()                # (N_cls,)
 
-    x = model.token_embedding(tokens).to(cast_dtype)       # (21, n_ctx, D) NLD
+    x = model.token_embedding(tokens).to(cast_dtype)       # (N_cls, n_ctx, D) NLD
     x = x + model.positional_embedding.to(cast_dtype)
-    x = x.permute(1, 0, 2)                                 # NLD → LND: (n_ctx, 21, D)
+    x = x.permute(1, 0, 2)                                 # NLD → LND: (n_ctx, N_cls, D)
 
     attn_mask  = model.attn_mask
     # Store 'embed' in NLD for consistent downstream use
-    paths_dict = {'embed': x.permute(1,0,2).detach().cpu()}  # (21, n_ctx, D)
+    paths_dict = {'embed': x.permute(1,0,2).detach().cpu()}  # (N_cls, n_ctx, D)
 
     for idx, r in enumerate(transformer.resblocks):
-        x_norm    = r.ln_1(x)                              # (n_ctx, 21, D) LND
+        x_norm    = r.ln_1(x)                              # (n_ctx, N_cls, D) LND
         attn_path = r.ls_1(r.attention(q_x=x_norm, attn_mask=attn_mask))
         ffn_path  = r.ls_2(r.mlp(r.ln_2(x + attn_path)))
         # Convert to NLD before storing
@@ -186,33 +230,33 @@ def encode_text_capture(model, tokenizer):
 
     # Final class embeddings
     x = x.permute(1, 0, 2)                                 # LND → NLD
-    x = model.ln_final(x)                                  # (21, n_ctx, D)
-    x_pool = x[torch.arange(N_CLS), eot_idx.to(DEVICE)]   # (21, D)
+    x = model.ln_final(x)                                  # (N_cls, n_ctx, D)
+    x_pool = x[torch.arange(n_cls), eot_idx.to(DEVICE)]    # (N_cls, D)
     if model.text_projection is not None:
         x_pool = x_pool @ model.text_projection
-    feats = F.normalize(x_pool.float(), dim=-1).cpu()      # (21, D_emb)
+    feats = F.normalize(x_pool.float(), dim=-1).cpu()      # (N_cls, D_emb)
 
     return feats, paths_dict, eot_idx
 
 
 # ── Text ablated encoding ─────────────────────────────────────────────────────
 @torch.no_grad()
-def encode_text_ablated(model, tokenizer, weights_dict):
+def encode_text_ablated(model, tokenizer, weights_dict, classes):
     """
-    Encode 21 VOC21 classes with text_path_weights = weights_dict.
-    Returns (21, D_emb) normalized on GPU.
+    Encode all classes with text_path_weights = weights_dict.
+    Returns (N_cls, D_emb) normalized on GPU.
     """
     model.transformer.active_text_paths = None
     model.transformer.text_path_weights = weights_dict
 
     feats = []
-    for cls in VOC21_CLASSES:
+    for cls in classes:
         toks = torch.cat([tokenizer(t.format(cls)) for t in TEMPLATES]).to(DEVICE)
         f = model.encode_text(toks).float()                # (n_tmpl, D_emb)
         feats.append(F.normalize(f.mean(0), dim=-1))
 
     model.transformer.text_path_weights = None
-    return torch.stack(feats)                              # (21, D_emb) on GPU
+    return torch.stack(feats)                              # (N_cls, D_emb) on GPU
 
 
 # ── ProxyCLIP visual features ─────────────────────────────────────────────────
@@ -248,20 +292,28 @@ def inter_class_sim(feats):
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-def analyze(model_key: str, n_images: int = 200, out_dir: str = 'path_analysis_results'):
+@torch.no_grad()
+def analyze(model_key: str, n_images: int = 200, out_dir: str = 'path_analysis_results',
+            dataset_size: int = 50, include_background: bool = True):
     cfg   = MODELS[model_key]
     crop  = cfg['crop']
     patch = cfg['patch']
+    root  = IMAGENET_S_ROOTS[dataset_size]
 
     os.makedirs(out_dir, exist_ok=True)
     print(f'\n{"="*65}')
-    print(f'  {model_key}  |  {cfg["model_type"]}  |  {cfg["pretrained"]}')
+    print(f'  {model_key}  |  {cfg["model_type"]}  |  {cfg["pretrained"]}  |  ImageNet-S{dataset_size}'
+          f'  |  background={"yes" if include_background else "no"}')
     print(f'  crop={crop}  patch={patch}  clip_grid={crop//patch}  dino_grid={crop//8}')
     print(f'{"="*65}')
 
     # ── 1. Data ────────────────────────────────────────────────────────────────
     print('\n[1/6] Loading data ...')
-    imgs, masks_clip, masks_dino = load_data(n_images, crop, patch)
+    wnids, classes = build_classes(root, include_background)
+    n_cls = len(classes)
+    bg_note = '1 background + ' if include_background else 'no background, '
+    print(f'  n_classes={n_cls}  ({bg_note}{len(wnids)} foreground)')
+    imgs, masks_clip, masks_dino, masks_locality = load_data(root, wnids, n_images, crop, patch, include_background)
     N = len(imgs)
 
     # ── 2. CLIP model ──────────────────────────────────────────────────────────
@@ -283,11 +335,11 @@ def analyze(model_key: str, n_images: int = 200, out_dir: str = 'path_analysis_r
     print('[3/6] Baseline text features ...')
     visual.attn_type = 'maskedclip'
     tf_base = []
-    for cls in VOC21_CLASSES:
+    for cls in classes:
         toks = torch.cat([tokenizer(t.format(cls)) for t in TEMPLATES]).to(DEVICE)
         f = model.encode_text(toks).float()
         tf_base.append(F.normalize(f.mean(0), dim=-1))
-    tf_base = torch.stack(tf_base).to(DEVICE)             # (21, D_emb)
+    tf_base = torch.stack(tf_base).to(DEVICE)             # (N_cls, D_emb)
 
     # ── 4. Visual path analysis ────────────────────────────────────────────────
     print('[4/6] Visual paths (MaskCLIP) ...')
@@ -303,10 +355,11 @@ def analyze(model_key: str, n_images: int = 200, out_dir: str = 'path_analysis_r
     visual.attn_type     = 'maskedclip'
 
     for b0 in range(0, N, BATCH):
-        b1     = min(b0 + BATCH, N)
-        batch  = torch.stack(imgs[b0:b1]).to(DEVICE).half()
-        bmasks = masks_clip[b0:b1]
-        B_cur  = b1 - b0
+        b1      = min(b0 + BATCH, N)
+        batch   = torch.stack(imgs[b0:b1]).to(DEVICE).half()
+        bmasks  = masks_clip[b0:b1]
+        bmasks_loc = masks_locality[b0:b1]   # always with-background, for Locality AP only
+        B_cur   = b1 - b0
 
         model.encode_image(batch, external_feats=None, beta=1.2, gamma=3.0)
         paths  = capture.paths   # {key: (L, B, D) LND on GPU}
@@ -322,12 +375,12 @@ def analyze(model_key: str, n_images: int = 200, out_dir: str = 'path_analysis_r
             # Scale: L1
             l1_acc[k].append(patch_tok.abs().mean().item())
 
-            # Locality AP
+            # Locality AP (always against the with-background mask -- see load_data docstring)
             pf = F.normalize(patch_tok.permute(1,0,2).float(), dim=-1)  # (B, N_patch, D)
             for n in range(B_cur):
                 feat = pf[n]
                 sim  = (feat @ feat.T).cpu().numpy()
-                gt   = bmasks[n].ravel()
+                gt   = bmasks_loc[n].ravel()
                 valid   = gt != 255
                 queries = np.where(valid & (gt > 0))[0]
                 if len(queries) == 0:
@@ -375,12 +428,12 @@ def analyze(model_key: str, n_images: int = 200, out_dir: str = 'path_analysis_r
     # ── 5. Text path capture + L1 ──────────────────────────────────────────────
     print('[5/6] Text paths ...')
     print('  Capturing text path deltas ...')
-    _, txt_paths, eot_idx = encode_text_capture(model, tokenizer)
-    # txt_paths: {key -> (21, n_ctx, D_int)} NLD on CPU
+    _, txt_paths, eot_idx = encode_text_capture(model, tokenizer, classes)
+    # txt_paths: {key -> (N_cls, n_ctx, D_int)} NLD on CPU
 
     txt_l1 = {}
     for k, v in txt_paths.items():
-        eot_tok   = v[torch.arange(N_CLS), eot_idx]   # (21, D)
+        eot_tok   = v[torch.arange(n_cls), eot_idx]   # (N_cls, D)
         txt_l1[k] = float(eot_tok.abs().mean().item())
 
     # ── 6. ProxyCLIP visual features ──────────────────────────────────────────
@@ -423,7 +476,7 @@ def analyze(model_key: str, n_images: int = 200, out_dir: str = 'path_analysis_r
         w_drop   = {k: 1.0 for k in t_keys}; w_drop[tk]   = 0.0
 
         for mode, w in (('single', w_single), ('drop', w_drop)):
-            tf_abl = encode_text_ablated(model, tokenizer, w)  # (21, D_emb) GPU
+            tf_abl = encode_text_ablated(model, tokenizer, w, classes)  # (N_cls, D_emb) GPU
 
             if mode == 'single':
                 ics_s[tk] = inter_class_sim(tf_abl)
@@ -464,7 +517,8 @@ def analyze(model_key: str, n_images: int = 200, out_dir: str = 'path_analysis_r
         }
 
     result   = {'visual': vis_results, 'text': txt_results}
-    out_path = os.path.join(out_dir, f'path_analysis_{model_key}.json')
+    bg_tag   = '' if include_background else '_nobg'
+    out_path = os.path.join(out_dir, f'path_analysis_{model_key}_s{dataset_size}{bg_tag}.json')
     with open(out_path, 'w') as f:
         json.dump(result, f, indent=2)
     print(f'\n  Saved → {out_path}')
@@ -536,18 +590,30 @@ def report(result, model_key):
 # ── Entry point ───────────────────────────────────────────────────────────────
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--model',       required=True, choices=list(MODELS.keys()))
-    parser.add_argument('--n-images',    type=int, default=200)
-    parser.add_argument('--out-dir',     default='path_analysis_results')
-    parser.add_argument('--report-only', action='store_true',
+    parser.add_argument('--model',        required=True, choices=list(MODELS.keys()))
+    parser.add_argument('--dataset-size', type=int, default=50,
+                        choices=list(IMAGENET_S_ROOTS.keys()),
+                        help='ImageNet-S variant: 50 / 300 / 919.')
+    parser.add_argument('--n-images',     type=int, default=200,
+                        help='Images to use, drawn round-robin across classes '
+                             '(<=0 = use the full validation split).')
+    parser.add_argument('--out-dir',      default='path_analysis_results')
+    parser.add_argument('--no-background', action='store_true',
+                        help='Drop the background class: background pixels are '
+                             'ignored and only the foreground classes are used '
+                             'as CLIP text prompts.')
+    parser.add_argument('--report-only',  action='store_true',
                         help='Print report from saved JSON without re-running.')
     args = parser.parse_args()
+    include_background = not args.no_background
+    bg_tag = '' if include_background else '_nobg'
 
     if args.report_only:
-        fp = os.path.join(args.out_dir, f'path_analysis_{args.model}.json')
+        fp = os.path.join(args.out_dir, f'path_analysis_{args.model}_s{args.dataset_size}{bg_tag}.json')
         with open(fp) as f:
             result = json.load(f)
     else:
-        result = analyze(args.model, n_images=args.n_images, out_dir=args.out_dir)
+        result = analyze(args.model, n_images=args.n_images, out_dir=args.out_dir,
+                          dataset_size=args.dataset_size, include_background=include_background)
 
     report(result, args.model)

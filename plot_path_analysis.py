@@ -57,8 +57,8 @@ BASE_C  = '#F57F17'  # amber
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
-def load(model, out_dir):
-    with open(os.path.join(out_dir, f'path_analysis_{model}.json')) as f:
+def load(model, out_dir, dataset_size):
+    with open(os.path.join(out_dir, f'path_analysis_{model}_s{dataset_size}.json')) as f:
         return json.load(f)
 
 
@@ -213,20 +213,23 @@ def plot_layer_attn_ffn(model, section, metrics, n_lay,
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--models',  nargs='+', default=MODELS)
+    parser.add_argument('--dataset-size', type=int, default=50, choices=[50, 300, 919],
+                        help='ImageNet-S variant: 50 / 300 / 919.')
     parser.add_argument('--out-dir', default='path_analysis_results')
     args = parser.parse_args()
 
     plots_dir = os.path.join(args.out_dir, 'plots')
     os.makedirs(plots_dir, exist_ok=True)
+    tag = f's{args.dataset_size}'
 
     for model in args.models:
-        fp = os.path.join(args.out_dir, f'path_analysis_{model}.json')
+        fp = os.path.join(args.out_dir, f'path_analysis_{model}_{tag}.json')
         if not os.path.exists(fp):
-            print(f'  Skip {model} (no JSON found)')
+            print(f'  Skip {model} (no JSON found: {fp})')
             continue
 
         print(f'\n[{model}]')
-        results = load(model, args.out_dir)
+        results = load(model, args.out_dir, args.dataset_size)
         vis = results['visual']
         txt = results['text']
 
@@ -240,28 +243,28 @@ def main():
         plot_all_paths(
             model, vis, VIS_METRICS, 'conv',
             b_vis_acc, None,
-            os.path.join(plots_dir, f'{model}_vis_A_all_paths.png'),
+            os.path.join(plots_dir, f'{model}_{tag}_vis_A_all_paths.png'),
             'Visual Paths')
 
         # Plot B: visual – layer attn vs ffn
         plot_layer_attn_ffn(
             model, vis, VIS_METRICS, nv,
             'conv', b_vis_acc, None,
-            os.path.join(plots_dir, f'{model}_vis_B_layer.png'),
+            os.path.join(plots_dir, f'{model}_{tag}_vis_B_layer.png'),
             'Visual Paths')
 
         # Plot A: text – all paths
         plot_all_paths(
             model, txt, TXT_METRICS, 'embed',
             b_txt_acc, b_txt_ics,
-            os.path.join(plots_dir, f'{model}_txt_A_all_paths.png'),
+            os.path.join(plots_dir, f'{model}_{tag}_txt_A_all_paths.png'),
             'Text Paths')
 
         # Plot B: text – layer attn vs ffn
         plot_layer_attn_ffn(
             model, txt, TXT_METRICS, nt,
             'embed', b_txt_acc, b_txt_ics,
-            os.path.join(plots_dir, f'{model}_txt_B_layer.png'),
+            os.path.join(plots_dir, f'{model}_{tag}_txt_B_layer.png'),
             'Text Paths')
 
     print(f'\nDone. Plots → {plots_dir}/')
