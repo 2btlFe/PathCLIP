@@ -159,15 +159,19 @@ class VisCapture:
 
 # ── MaskCLIP inference on arbitrary accumulated s ────────────────────────────
 @torch.no_grad()
-def run_maskclip(visual, s_lnd, text_feats):
+def run_maskclip(visual, s_lnd, text_feats, clip_type='MaskCLIP'):
     """
     s_lnd     : (L, B, D_int) LND on GPU  - path sum before last block
     text_feats: (N_cls, D_emb) on GPU
+    clip_type : which last-block reconstruction to use ('MaskCLIP' default,
+                or 'ClearCLIP'/'SCLIP' -- see VisionTransformer.custom_attn).
+                Kept as a plain default arg so every existing call site
+                (which never passes this) is unaffected.
     Returns   : (B, N_patch, N_cls) logits
     """
     last_blk = visual.transformer.resblocks[-1]
     x = visual.custom_attn(last_blk.attn, last_blk.ln_1(s_lnd),
-                            clip_type='MaskCLIP')          # (N_patch, B, D_int) LND
+                            clip_type=clip_type)            # (N_patch, B, D_int) LND
     x = x.permute(1, 0, 2)                                # (B, N_patch, D_int)
     x = visual.ln_post(x.float())
     x = x @ visual.proj.float()                           # (B, N_patch, D_emb)

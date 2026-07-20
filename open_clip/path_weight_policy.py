@@ -28,7 +28,7 @@ import ipdb
 
 
 class PathWeightPolicy:
-    POLICIES = ['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance', 'attn_boost_ffn_cut', 'multi_layer_fusion', 'measured_boost', 'locality_semantic_gap', 'multi_layer_fusion_lsg', 'dual_stream', 'cls_attn_routing']
+    POLICIES = ['uniform', 'bell', 'dual_bell', 'ablation', 'text_align', 'discriminability', 'scale_adaptive', 'spatial_variance', 'attn_boost_ffn_cut', 'multi_layer_fusion', 'measured_boost', 'locality_semantic_gap', 'multi_layer_fusion_lsg', 'dual_stream', 'cls_attn_routing', 'custom']
 
     def __init__(self, policy='uniform', n_layers=11, **kwargs):
         assert policy in self.POLICIES, f"Unknown policy: {policy}. Choose from {self.POLICIES}"
@@ -112,6 +112,8 @@ class PathWeightPolicy:
             return self._dual_stream(paths)
         elif self.policy == 'cls_attn_routing':
             return self._cls_attn_routing(paths, cls_attn)
+        elif self.policy == 'custom':
+            return self._custom(paths)
 
     @staticmethod
     def weighted_sum(paths, weights):
@@ -853,3 +855,21 @@ class PathWeightPolicy:
                 w *= mid_scale
             weights[k] = w
         return weights
+
+    def _custom(self, paths):
+        """Direct user-supplied weights -- no formula, just a lookup.
+
+        self.kwargs['weights'] can be either:
+          - a flat list/tuple positionally matching path order
+            [conv, Layer_0_attn, Layer_0_ffn, Layer_1_attn, Layer_1_ffn, ...]
+          - a dict {path_name: weight}, missing keys default to 1.0
+        """
+        w = self.kwargs.get('weights')
+        assert w is not None, "custom policy requires kwargs['weights']"
+        if isinstance(w, dict):
+            return {k: w.get(k, 1.0) for k in paths}
+        keys = list(paths.keys())
+        assert len(w) == len(keys), (
+            f"custom weight list length {len(w)} != number of paths {len(keys)} "
+            f"(expected order: conv, Layer_0_attn, Layer_0_ffn, Layer_1_attn, ...)")
+        return {k: w[i] for i, k in enumerate(keys)}

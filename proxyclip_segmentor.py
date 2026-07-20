@@ -205,6 +205,18 @@ class ProxyCLIPSegmentation(BaseSegmentor):
         self.query_features = self._encode_query_features(self._query_words)
         self.dtype = self.query_features.dtype
 
+    def set_text_custom_weights(self, weights):
+        """Direct user-supplied text path weights -- no formula, just a lookup.
+        weights: dict {path_name: weight}, e.g. {'embed':1.0,'Layer_0_attn':1.0,
+                 'Layer_0_ffn':0.0, ...}. Missing keys default to 1.0 inside the
+                 transformer's weighted-sum (see VisionTransformer/TextTransformer
+                 usage of text_path_weights).
+        """
+        self.clip.transformer.active_text_paths = None
+        self.clip.transformer.text_path_weights = dict(weights)
+        self.query_features = self._encode_query_features(self._query_words)
+        self.dtype = self.query_features.dtype
+
     def set_text_late_emphasis(self, late_start=8, early_scale=0.5):
         """Suppress early text layers uniformly; later layers stay at 1.0.
         Hypothesis: later layers hold more semantic context for the EOT token.
