@@ -1,0 +1,343 @@
+{
+  "_contexts": [
+    "vitb16/voc21",
+    "vitb16_openclip/voc21",
+    "vitb16_metaclip/voc21"
+  ],
+  "_suffix": "_n150",
+  "_suppress_thresh": 0.7,
+  "_keep_thresh": 1.0,
+  "_vote_frac": 0.75,
+  "path_keys": [
+    "conv",
+    "Layer_0_attn",
+    "Layer_0_ffn",
+    "Layer_1_attn",
+    "Layer_1_ffn",
+    "Layer_2_attn",
+    "Layer_2_ffn",
+    "Layer_3_attn",
+    "Layer_3_ffn",
+    "Layer_4_attn",
+    "Layer_4_ffn",
+    "Layer_5_attn",
+    "Layer_5_ffn",
+    "Layer_6_attn",
+    "Layer_6_ffn",
+    "Layer_7_attn",
+    "Layer_7_ffn",
+    "Layer_8_attn",
+    "Layer_8_ffn",
+    "Layer_9_attn",
+    "Layer_9_ffn",
+    "Layer_10_attn",
+    "Layer_10_ffn"
+  ],
+  "rows": {
+    "conv": {
+      "values": {
+        "vitb16/voc21": 0.9,
+        "vitb16_openclip/voc21": 0.3,
+        "vitb16_metaclip/voc21": 0.4
+      },
+      "mean": 0.5333333333333333,
+      "std": 0.26246692913372704,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 0,
+      "tag": "CONTESTED"
+    },
+    "Layer_0_attn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 0.9,
+        "vitb16_metaclip/voc21": 0.4
+      },
+      "mean": 0.7666666666666666,
+      "std": 0.26246692913372704,
+      "n_suppress_votes": 1,
+      "n_keep_votes": 1,
+      "tag": "CONTESTED"
+    },
+    "Layer_0_ffn": {
+      "values": {
+        "vitb16/voc21": 0.0,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 1.0
+      },
+      "mean": 0.3333333333333333,
+      "std": 0.4714045207910317,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 1,
+      "tag": "CONTESTED"
+    },
+    "Layer_1_attn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 0.9
+      },
+      "mean": 0.9666666666666667,
+      "std": 0.04714045207910316,
+      "n_suppress_votes": 0,
+      "n_keep_votes": 2,
+      "tag": "CONTESTED"
+    },
+    "Layer_1_ffn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 0.8
+      },
+      "mean": 0.6,
+      "std": 0.43204937989385733,
+      "n_suppress_votes": 1,
+      "n_keep_votes": 1,
+      "tag": "CONTESTED"
+    },
+    "Layer_2_attn": {
+      "values": {
+        "vitb16/voc21": 0.0,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 0.0
+      },
+      "mean": 0.3333333333333333,
+      "std": 0.4714045207910317,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 1,
+      "tag": "CONTESTED"
+    },
+    "Layer_2_ffn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 1.0
+      },
+      "mean": 1.0,
+      "std": 0.0,
+      "n_suppress_votes": 0,
+      "n_keep_votes": 3,
+      "tag": "KEEP"
+    },
+    "Layer_3_attn": {
+      "values": {
+        "vitb16/voc21": 0.3,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 0.0
+      },
+      "mean": 0.09999999999999999,
+      "std": 0.1414213562373095,
+      "n_suppress_votes": 3,
+      "n_keep_votes": 0,
+      "tag": "SUPPRESS"
+    },
+    "Layer_3_ffn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 1.0
+      },
+      "mean": 1.0,
+      "std": 0.0,
+      "n_suppress_votes": 0,
+      "n_keep_votes": 3,
+      "tag": "KEEP"
+    },
+    "Layer_4_attn": {
+      "values": {
+        "vitb16/voc21": 0.0,
+        "vitb16_openclip/voc21": 0.5,
+        "vitb16_metaclip/voc21": 0.5
+      },
+      "mean": 0.3333333333333333,
+      "std": 0.23570226039551584,
+      "n_suppress_votes": 3,
+      "n_keep_votes": 0,
+      "tag": "SUPPRESS"
+    },
+    "Layer_4_ffn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 1.0
+      },
+      "mean": 1.0,
+      "std": 0.0,
+      "n_suppress_votes": 0,
+      "n_keep_votes": 3,
+      "tag": "KEEP"
+    },
+    "Layer_5_attn": {
+      "values": {
+        "vitb16/voc21": 0.7,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 1.0
+      },
+      "mean": 0.5666666666666667,
+      "std": 0.41899350299921784,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 1,
+      "tag": "CONTESTED"
+    },
+    "Layer_5_ffn": {
+      "values": {
+        "vitb16/voc21": 0.7,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 0.0
+      },
+      "mean": 0.5666666666666667,
+      "std": 0.41899350299921784,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 1,
+      "tag": "CONTESTED"
+    },
+    "Layer_6_attn": {
+      "values": {
+        "vitb16/voc21": 0.2,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 0.5
+      },
+      "mean": 0.2333333333333333,
+      "std": 0.20548046676563256,
+      "n_suppress_votes": 3,
+      "n_keep_votes": 0,
+      "tag": "SUPPRESS"
+    },
+    "Layer_6_ffn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 0.6,
+        "vitb16_metaclip/voc21": 0.5
+      },
+      "mean": 0.7000000000000001,
+      "std": 0.21602468994692867,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 1,
+      "tag": "CONTESTED"
+    },
+    "Layer_7_attn": {
+      "values": {
+        "vitb16/voc21": 0.1,
+        "vitb16_openclip/voc21": 0.8,
+        "vitb16_metaclip/voc21": 1.0
+      },
+      "mean": 0.6333333333333333,
+      "std": 0.38586123009300755,
+      "n_suppress_votes": 1,
+      "n_keep_votes": 1,
+      "tag": "CONTESTED"
+    },
+    "Layer_7_ffn": {
+      "values": {
+        "vitb16/voc21": 0.6,
+        "vitb16_openclip/voc21": 0.8,
+        "vitb16_metaclip/voc21": 0.2
+      },
+      "mean": 0.5333333333333333,
+      "std": 0.24944382578492946,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 0,
+      "tag": "CONTESTED"
+    },
+    "Layer_8_attn": {
+      "values": {
+        "vitb16/voc21": 0.2,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 0.5
+      },
+      "mean": 0.2333333333333333,
+      "std": 0.20548046676563256,
+      "n_suppress_votes": 3,
+      "n_keep_votes": 0,
+      "tag": "SUPPRESS"
+    },
+    "Layer_8_ffn": {
+      "values": {
+        "vitb16/voc21": 0.8,
+        "vitb16_openclip/voc21": 0.7,
+        "vitb16_metaclip/voc21": 0.9
+      },
+      "mean": 0.7999999999999999,
+      "std": 0.08164965809277262,
+      "n_suppress_votes": 1,
+      "n_keep_votes": 0,
+      "tag": "CONTESTED"
+    },
+    "Layer_9_attn": {
+      "values": {
+        "vitb16/voc21": 0.5,
+        "vitb16_openclip/voc21": 0.6,
+        "vitb16_metaclip/voc21": 1.0
+      },
+      "mean": 0.7000000000000001,
+      "std": 0.21602468994692867,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 1,
+      "tag": "CONTESTED"
+    },
+    "Layer_9_ffn": {
+      "values": {
+        "vitb16/voc21": 0.5,
+        "vitb16_openclip/voc21": 0.6,
+        "vitb16_metaclip/voc21": 0.8
+      },
+      "mean": 0.6333333333333334,
+      "std": 0.12472191289246473,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 0,
+      "tag": "CONTESTED"
+    },
+    "Layer_10_attn": {
+      "values": {
+        "vitb16/voc21": 0.0,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 0.0
+      },
+      "mean": 0.0,
+      "std": 0.0,
+      "n_suppress_votes": 3,
+      "n_keep_votes": 0,
+      "tag": "SUPPRESS"
+    },
+    "Layer_10_ffn": {
+      "values": {
+        "vitb16/voc21": 0.3,
+        "vitb16_openclip/voc21": 0.2,
+        "vitb16_metaclip/voc21": 0.2
+      },
+      "mean": 0.2333333333333333,
+      "std": 0.04714045207910316,
+      "n_suppress_votes": 3,
+      "n_keep_votes": 0,
+      "tag": "SUPPRESS"
+    }
+  },
+  "consensus_suppress": [
+    "Layer_3_attn",
+    "Layer_4_attn",
+    "Layer_6_attn",
+    "Layer_8_attn",
+    "Layer_10_attn",
+    "Layer_10_ffn"
+  ],
+  "consensus_keep": [
+    "Layer_2_ffn",
+    "Layer_3_ffn",
+    "Layer_4_ffn"
+  ],
+  "contested": [
+    "conv",
+    "Layer_0_attn",
+    "Layer_0_ffn",
+    "Layer_1_attn",
+    "Layer_1_ffn",
+    "Layer_2_attn",
+    "Layer_5_attn",
+    "Layer_5_ffn",
+    "Layer_6_ffn",
+    "Layer_7_attn",
+    "Layer_7_ffn",
+    "Layer_8_ffn",
+    "Layer_9_attn",
+    "Layer_9_ffn"
+  ]
+}

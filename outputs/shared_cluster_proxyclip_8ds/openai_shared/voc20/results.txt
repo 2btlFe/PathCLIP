@@ -1,0 +1,8 @@
+cfg_voc20
+aAcc: 88.11
+mIoU: 78.12
+mAcc: 87.63
+Model: ViT-B/16
+CLIP: openai
+VFM: dino
+Dataset: PascalVOC20Dataset

@@ -1,0 +1,463 @@
+{
+  "_contexts": [
+    "vitb16/voc21",
+    "vitb16_openclip/voc21",
+    "vitb16_metaclip/voc21",
+    "eva_b/voc21",
+    "vitb16/cityscapes",
+    "vitb16_openclip/cityscapes",
+    "vitb16_metaclip/cityscapes",
+    "eva_b/cityscapes"
+  ],
+  "_suffix": "_n150",
+  "_suppress_thresh": 0.7,
+  "_keep_thresh": 1.0,
+  "_vote_frac": 0.75,
+  "path_keys": [
+    "conv",
+    "Layer_0_attn",
+    "Layer_0_ffn",
+    "Layer_1_attn",
+    "Layer_1_ffn",
+    "Layer_2_attn",
+    "Layer_2_ffn",
+    "Layer_3_attn",
+    "Layer_3_ffn",
+    "Layer_4_attn",
+    "Layer_4_ffn",
+    "Layer_5_attn",
+    "Layer_5_ffn",
+    "Layer_6_attn",
+    "Layer_6_ffn",
+    "Layer_7_attn",
+    "Layer_7_ffn",
+    "Layer_8_attn",
+    "Layer_8_ffn",
+    "Layer_9_attn",
+    "Layer_9_ffn",
+    "Layer_10_attn",
+    "Layer_10_ffn"
+  ],
+  "rows": {
+    "conv": {
+      "values": {
+        "vitb16/voc21": 0.9,
+        "vitb16_openclip/voc21": 0.3,
+        "vitb16_metaclip/voc21": 0.4,
+        "eva_b/voc21": 1.0,
+        "vitb16/cityscapes": 1.0,
+        "vitb16_openclip/cityscapes": 0.9,
+        "vitb16_metaclip/cityscapes": 1.0,
+        "eva_b/cityscapes": 0.8
+      },
+      "mean": 0.7875,
+      "std": 0.26190408549696204,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 3,
+      "tag": "CONTESTED"
+    },
+    "Layer_0_attn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 0.9,
+        "vitb16_metaclip/voc21": 0.4,
+        "eva_b/voc21": 1.0,
+        "vitb16/cityscapes": 0.9,
+        "vitb16_openclip/cityscapes": 0.1,
+        "vitb16_metaclip/cityscapes": 1.0,
+        "eva_b/cityscapes": 1.0
+      },
+      "mean": 0.7875,
+      "std": 0.3218598297395933,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 4,
+      "tag": "CONTESTED"
+    },
+    "Layer_0_ffn": {
+      "values": {
+        "vitb16/voc21": 0.0,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 1.0,
+        "eva_b/voc21": 0.3,
+        "vitb16/cityscapes": 0.9,
+        "vitb16_openclip/cityscapes": 0.5,
+        "vitb16_metaclip/cityscapes": 1.0,
+        "eva_b/cityscapes": 1.0
+      },
+      "mean": 0.5875,
+      "std": 0.41664583281247397,
+      "n_suppress_votes": 4,
+      "n_keep_votes": 3,
+      "tag": "CONTESTED"
+    },
+    "Layer_1_attn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 0.9,
+        "eva_b/voc21": 0.0,
+        "vitb16/cityscapes": 1.0,
+        "vitb16_openclip/cityscapes": 1.0,
+        "vitb16_metaclip/cityscapes": 1.0,
+        "eva_b/cityscapes": 0.2
+      },
+      "mean": 0.7625,
+      "std": 0.38709656418005056,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 5,
+      "tag": "CONTESTED"
+    },
+    "Layer_1_ffn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 0.8,
+        "eva_b/voc21": 1.0,
+        "vitb16/cityscapes": 1.0,
+        "vitb16_openclip/cityscapes": 0.8,
+        "vitb16_metaclip/cityscapes": 0.7,
+        "eva_b/cityscapes": 0.8
+      },
+      "mean": 0.7625,
+      "std": 0.30796712486887295,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 3,
+      "tag": "CONTESTED"
+    },
+    "Layer_2_attn": {
+      "values": {
+        "vitb16/voc21": 0.0,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 0.0,
+        "eva_b/voc21": 1.0,
+        "vitb16/cityscapes": 0.9,
+        "vitb16_openclip/cityscapes": 1.0,
+        "vitb16_metaclip/cityscapes": 1.0,
+        "eva_b/cityscapes": 0.9
+      },
+      "mean": 0.725,
+      "std": 0.4205650960315181,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 4,
+      "tag": "CONTESTED"
+    },
+    "Layer_2_ffn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 1.0,
+        "eva_b/voc21": 0.0,
+        "vitb16/cityscapes": 1.0,
+        "vitb16_openclip/cityscapes": 1.0,
+        "vitb16_metaclip/cityscapes": 1.0,
+        "eva_b/cityscapes": 0.0
+      },
+      "mean": 0.75,
+      "std": 0.4330127018922193,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 6,
+      "tag": "KEEP"
+    },
+    "Layer_3_attn": {
+      "values": {
+        "vitb16/voc21": 0.3,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 0.0,
+        "eva_b/voc21": 1.0,
+        "vitb16/cityscapes": 0.9,
+        "vitb16_openclip/cityscapes": 1.0,
+        "vitb16_metaclip/cityscapes": 0.7,
+        "eva_b/cityscapes": 0.2
+      },
+      "mean": 0.5125,
+      "std": 0.4075460096725277,
+      "n_suppress_votes": 5,
+      "n_keep_votes": 2,
+      "tag": "CONTESTED"
+    },
+    "Layer_3_ffn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 1.0,
+        "eva_b/voc21": 0.8,
+        "vitb16/cityscapes": 1.0,
+        "vitb16_openclip/cityscapes": 1.0,
+        "vitb16_metaclip/cityscapes": 1.0,
+        "eva_b/cityscapes": 0.9
+      },
+      "mean": 0.9624999999999999,
+      "std": 0.06959705453537526,
+      "n_suppress_votes": 0,
+      "n_keep_votes": 6,
+      "tag": "KEEP"
+    },
+    "Layer_4_attn": {
+      "values": {
+        "vitb16/voc21": 0.0,
+        "vitb16_openclip/voc21": 0.5,
+        "vitb16_metaclip/voc21": 0.5,
+        "eva_b/voc21": 0.0,
+        "vitb16/cityscapes": 0.7,
+        "vitb16_openclip/cityscapes": 0.4,
+        "vitb16_metaclip/cityscapes": 1.0,
+        "eva_b/cityscapes": 0.9
+      },
+      "mean": 0.5,
+      "std": 0.34641016151377546,
+      "n_suppress_votes": 6,
+      "n_keep_votes": 1,
+      "tag": "SUPPRESS"
+    },
+    "Layer_4_ffn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 1.0,
+        "eva_b/voc21": 0.0,
+        "vitb16/cityscapes": 1.0,
+        "vitb16_openclip/cityscapes": 1.0,
+        "vitb16_metaclip/cityscapes": 0.6,
+        "eva_b/cityscapes": 0.0
+      },
+      "mean": 0.7,
+      "std": 0.4242640687119285,
+      "n_suppress_votes": 3,
+      "n_keep_votes": 5,
+      "tag": "CONTESTED"
+    },
+    "Layer_5_attn": {
+      "values": {
+        "vitb16/voc21": 0.7,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 1.0,
+        "eva_b/voc21": 0.0,
+        "vitb16/cityscapes": 0.9,
+        "vitb16_openclip/cityscapes": 1.0,
+        "vitb16_metaclip/cityscapes": 0.5,
+        "eva_b/cityscapes": 1.0
+      },
+      "mean": 0.6375,
+      "std": 0.40291903653215494,
+      "n_suppress_votes": 4,
+      "n_keep_votes": 3,
+      "tag": "CONTESTED"
+    },
+    "Layer_5_ffn": {
+      "values": {
+        "vitb16/voc21": 0.7,
+        "vitb16_openclip/voc21": 1.0,
+        "vitb16_metaclip/voc21": 0.0,
+        "eva_b/voc21": 0.2,
+        "vitb16/cityscapes": 0.7,
+        "vitb16_openclip/cityscapes": 0.9,
+        "vitb16_metaclip/cityscapes": 1.0,
+        "eva_b/cityscapes": 0.7
+      },
+      "mean": 0.6499999999999999,
+      "std": 0.3427827300200522,
+      "n_suppress_votes": 5,
+      "n_keep_votes": 2,
+      "tag": "CONTESTED"
+    },
+    "Layer_6_attn": {
+      "values": {
+        "vitb16/voc21": 0.2,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 0.5,
+        "eva_b/voc21": 0.0,
+        "vitb16/cityscapes": 1.0,
+        "vitb16_openclip/cityscapes": 1.0,
+        "vitb16_metaclip/cityscapes": 0.8,
+        "eva_b/cityscapes": 0.8
+      },
+      "mean": 0.5375,
+      "std": 0.3966657913155608,
+      "n_suppress_votes": 4,
+      "n_keep_votes": 2,
+      "tag": "CONTESTED"
+    },
+    "Layer_6_ffn": {
+      "values": {
+        "vitb16/voc21": 1.0,
+        "vitb16_openclip/voc21": 0.6,
+        "vitb16_metaclip/voc21": 0.5,
+        "eva_b/voc21": 0.3,
+        "vitb16/cityscapes": 0.8,
+        "vitb16_openclip/cityscapes": 0.8,
+        "vitb16_metaclip/cityscapes": 1.0,
+        "eva_b/cityscapes": 0.1
+      },
+      "mean": 0.6375000000000001,
+      "std": 0.30388114452858045,
+      "n_suppress_votes": 4,
+      "n_keep_votes": 2,
+      "tag": "CONTESTED"
+    },
+    "Layer_7_attn": {
+      "values": {
+        "vitb16/voc21": 0.1,
+        "vitb16_openclip/voc21": 0.8,
+        "vitb16_metaclip/voc21": 1.0,
+        "eva_b/voc21": 0.5,
+        "vitb16/cityscapes": 1.0,
+        "vitb16_openclip/cityscapes": 1.0,
+        "vitb16_metaclip/cityscapes": 0.8,
+        "eva_b/cityscapes": 1.0
+      },
+      "mean": 0.7749999999999999,
+      "std": 0.30310889132455354,
+      "n_suppress_votes": 2,
+      "n_keep_votes": 4,
+      "tag": "CONTESTED"
+    },
+    "Layer_7_ffn": {
+      "values": {
+        "vitb16/voc21": 0.6,
+        "vitb16_openclip/voc21": 0.8,
+        "vitb16_metaclip/voc21": 0.2,
+        "eva_b/voc21": 0.4,
+        "vitb16/cityscapes": 0.9,
+        "vitb16_openclip/cityscapes": 1.0,
+        "vitb16_metaclip/cityscapes": 1.0,
+        "eva_b/cityscapes": 0.3
+      },
+      "mean": 0.65,
+      "std": 0.3,
+      "n_suppress_votes": 4,
+      "n_keep_votes": 2,
+      "tag": "CONTESTED"
+    },
+    "Layer_8_attn": {
+      "values": {
+        "vitb16/voc21": 0.2,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 0.5,
+        "eva_b/voc21": 1.0,
+        "vitb16/cityscapes": 0.0,
+        "vitb16_openclip/cityscapes": 0.0,
+        "vitb16_metaclip/cityscapes": 0.0,
+        "eva_b/cityscapes": 0.9
+      },
+      "mean": 0.325,
+      "std": 0.39607448794387146,
+      "n_suppress_votes": 6,
+      "n_keep_votes": 1,
+      "tag": "SUPPRESS"
+    },
+    "Layer_8_ffn": {
+      "values": {
+        "vitb16/voc21": 0.8,
+        "vitb16_openclip/voc21": 0.7,
+        "vitb16_metaclip/voc21": 0.9,
+        "eva_b/voc21": 0.4,
+        "vitb16/cityscapes": 0.5,
+        "vitb16_openclip/cityscapes": 1.0,
+        "vitb16_metaclip/cityscapes": 0.2,
+        "eva_b/cityscapes": 0.4
+      },
+      "mean": 0.6125,
+      "std": 0.26190408549696204,
+      "n_suppress_votes": 5,
+      "n_keep_votes": 1,
+      "tag": "CONTESTED"
+    },
+    "Layer_9_attn": {
+      "values": {
+        "vitb16/voc21": 0.5,
+        "vitb16_openclip/voc21": 0.6,
+        "vitb16_metaclip/voc21": 1.0,
+        "eva_b/voc21": 1.0,
+        "vitb16/cityscapes": 0.0,
+        "vitb16_openclip/cityscapes": 0.0,
+        "vitb16_metaclip/cityscapes": 0.0,
+        "eva_b/cityscapes": 1.0
+      },
+      "mean": 0.5125,
+      "std": 0.4342738191510052,
+      "n_suppress_votes": 5,
+      "n_keep_votes": 3,
+      "tag": "CONTESTED"
+    },
+    "Layer_9_ffn": {
+      "values": {
+        "vitb16/voc21": 0.5,
+        "vitb16_openclip/voc21": 0.6,
+        "vitb16_metaclip/voc21": 0.8,
+        "eva_b/voc21": 0.4,
+        "vitb16/cityscapes": 0.2,
+        "vitb16_openclip/cityscapes": 0.3,
+        "vitb16_metaclip/cityscapes": 0.4,
+        "eva_b/cityscapes": 0.4
+      },
+      "mean": 0.45000000000000007,
+      "std": 0.17320508075688773,
+      "n_suppress_votes": 7,
+      "n_keep_votes": 0,
+      "tag": "SUPPRESS"
+    },
+    "Layer_10_attn": {
+      "values": {
+        "vitb16/voc21": 0.0,
+        "vitb16_openclip/voc21": 0.0,
+        "vitb16_metaclip/voc21": 0.0,
+        "eva_b/voc21": 0.8,
+        "vitb16/cityscapes": 0.0,
+        "vitb16_openclip/cityscapes": 0.0,
+        "vitb16_metaclip/cityscapes": 0.0,
+        "eva_b/cityscapes": 1.0
+      },
+      "mean": 0.225,
+      "std": 0.39290584113754284,
+      "n_suppress_votes": 6,
+      "n_keep_votes": 1,
+      "tag": "SUPPRESS"
+    },
+    "Layer_10_ffn": {
+      "values": {
+        "vitb16/voc21": 0.3,
+        "vitb16_openclip/voc21": 0.2,
+        "vitb16_metaclip/voc21": 0.2,
+        "eva_b/voc21": 0.2,
+        "vitb16/cityscapes": 0.1,
+        "vitb16_openclip/cityscapes": 0.3,
+        "vitb16_metaclip/cityscapes": 0.1,
+        "eva_b/cityscapes": 0.2
+      },
+      "mean": 0.2,
+      "std": 0.07071067811865475,
+      "n_suppress_votes": 8,
+      "n_keep_votes": 0,
+      "tag": "SUPPRESS"
+    }
+  },
+  "consensus_suppress": [
+    "Layer_4_attn",
+    "Layer_8_attn",
+    "Layer_9_ffn",
+    "Layer_10_attn",
+    "Layer_10_ffn"
+  ],
+  "consensus_keep": [
+    "Layer_2_ffn",
+    "Layer_3_ffn"
+  ],
+  "contested": [
+    "conv",
+    "Layer_0_attn",
+    "Layer_0_ffn",
+    "Layer_1_attn",
+    "Layer_1_ffn",
+    "Layer_2_attn",
+    "Layer_3_attn",
+    "Layer_4_ffn",
+    "Layer_5_attn",
+    "Layer_5_ffn",
+    "Layer_6_attn",
+    "Layer_6_ffn",
+    "Layer_7_attn",
+    "Layer_7_ffn",
+    "Layer_8_ffn",
+    "Layer_9_attn"
+  ]
+}

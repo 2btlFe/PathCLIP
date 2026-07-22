@@ -1,0 +1,152 @@
+{
+  "_consensus_paths": [
+    "Layer_4_attn",
+    "Layer_8_attn",
+    "Layer_9_ffn",
+    "Layer_10_attn",
+    "Layer_10_ffn",
+    "Layer_2_ffn",
+    "Layer_3_ffn"
+  ],
+  "_n_rounds": 3,
+  "_candidates": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "baseline": {
+    "vitb16/voc21": 26.27588781634354,
+    "vitb16/cityscapes": 17.070808302422638,
+    "vitb16_openclip/voc21": 22.92916970381811,
+    "vitb16_openclip/cityscapes": 20.354359950766263,
+    "vitb16_metaclip/voc21": 30.38513389314791,
+    "vitb16_metaclip/cityscapes": 20.63814182808244,
+    "eva_b/voc21": 15.88937997078974,
+    "eva_b/cityscapes": 9.177184083407115
+  },
+  "single_gain": {
+    "Layer_4_attn": -0.0023708830159547946,
+    "Layer_8_attn": -0.011446714804426649,
+    "Layer_9_ffn": -0.08641857989588712,
+    "Layer_10_attn": 0.015557681870873152,
+    "Layer_10_ffn": 0.05825057853217398,
+    "Layer_2_ffn": -0.016247368776212738,
+    "Layer_3_ffn": -0.022318736230576883
+  },
+  "single_best": {
+    "Layer_4_attn": 0.3,
+    "Layer_8_attn": 0.0,
+    "Layer_9_ffn": 0.0,
+    "Layer_10_attn": 0.2,
+    "Layer_10_ffn": 0.4,
+    "Layer_2_ffn": 0.0,
+    "Layer_3_ffn": 0.0
+  },
+  "order": [
+    "Layer_9_ffn",
+    "Layer_10_ffn",
+    "Layer_3_ffn",
+    "Layer_2_ffn",
+    "Layer_10_attn",
+    "Layer_8_attn",
+    "Layer_4_attn"
+  ],
+  "history": [
+    {
+      "round": 1,
+      "weights": {
+        "Layer_4_attn": 1.0,
+        "Layer_8_attn": 1.0,
+        "Layer_9_ffn": 1.0,
+        "Layer_10_attn": 0.5,
+        "Layer_10_ffn": 0.4,
+        "Layer_2_ffn": 1.0,
+        "Layer_3_ffn": 1.0
+      },
+      "norm_gain": 0.07749911939886513,
+      "per_context": {
+        "vitb16/voc21": 27.14247868217243,
+        "vitb16/cityscapes": 19.185620837329616,
+        "vitb16_openclip/voc21": 23.416999703214906,
+        "vitb16_openclip/cityscapes": 21.117976985655755,
+        "vitb16_metaclip/voc21": 31.35741531141982,
+        "vitb16_metaclip/cityscapes": 21.975402152449973,
+        "eva_b/voc21": 17.274026741157257,
+        "eva_b/cityscapes": 11.199826524220054
+      }
+    },
+    {
+      "round": 2,
+      "weights": {
+        "Layer_4_attn": 0.9,
+        "Layer_8_attn": 1.0,
+        "Layer_9_ffn": 0.8,
+        "Layer_10_attn": 0.4,
+        "Layer_10_ffn": 0.3,
+        "Layer_2_ffn": 1.0,
+        "Layer_3_ffn": 1.0
+      },
+      "norm_gain": 0.09085219761158848,
+      "per_context": {
+        "vitb16/voc21": 27.45452461148785,
+        "vitb16/cityscapes": 19.513012486529906,
+        "vitb16_openclip/voc21": 23.0326822470448,
+        "vitb16_openclip/cityscapes": 21.291049334632405,
+        "vitb16_metaclip/voc21": 31.70947549966136,
+        "vitb16_metaclip/cityscapes": 22.016373097284525,
+        "eva_b/voc21": 17.602679898034456,
+        "eva_b/cityscapes": 11.65660167619333
+      }
+    },
+    {
+      "round": 3,
+      "weights": {
+        "Layer_4_attn": 0.5,
+        "Layer_8_attn": 1.0,
+        "Layer_9_ffn": 0.6,
+        "Layer_10_attn": 0.4,
+        "Layer_10_ffn": 0.3,
+        "Layer_2_ffn": 1.0,
+        "Layer_3_ffn": 1.0
+      },
+      "norm_gain": 0.09284691109081572,
+      "per_context": {
+        "vitb16/voc21": 27.876874132959383,
+        "vitb16/cityscapes": 19.50287277431851,
+        "vitb16_openclip/voc21": 23.07058447887099,
+        "vitb16_openclip/cityscapes": 21.346607935434996,
+        "vitb16_metaclip/voc21": 31.76070345370335,
+        "vitb16_metaclip/cityscapes": 21.840041145839802,
+        "eva_b/voc21": 17.695477743691395,
+        "eva_b/cityscapes": 11.630109334483421
+      }
+    }
+  ],
+  "final_weights": {
+    "Layer_4_attn": 0.5,
+    "Layer_8_attn": 1.0,
+    "Layer_9_ffn": 0.6,
+    "Layer_10_attn": 0.4,
+    "Layer_10_ffn": 0.3,
+    "Layer_2_ffn": 1.0,
+    "Layer_3_ffn": 1.0
+  },
+  "final_per_context": {
+    "vitb16/voc21": 27.876874132959383,
+    "vitb16/cityscapes": 19.50287277431851,
+    "vitb16_openclip/voc21": 23.07058447887099,
+    "vitb16_openclip/cityscapes": 21.346607935434996,
+    "vitb16_metaclip/voc21": 31.76070345370335,
+    "vitb16_metaclip/cityscapes": 21.840041145839802,
+    "eva_b/voc21": 17.695477743691395,
+    "eva_b/cityscapes": 11.630109334483421
+  }
+}

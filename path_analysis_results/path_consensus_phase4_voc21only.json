@@ -1,0 +1,216 @@
+{
+  "_contested_paths_from_phase1": [
+    "conv",
+    "Layer_0_attn",
+    "Layer_0_ffn",
+    "Layer_1_attn",
+    "Layer_1_ffn",
+    "Layer_2_attn",
+    "Layer_5_attn",
+    "Layer_5_ffn",
+    "Layer_6_ffn",
+    "Layer_7_attn",
+    "Layer_7_ffn",
+    "Layer_8_ffn",
+    "Layer_9_attn",
+    "Layer_9_ffn"
+  ],
+  "_cluster_a_models": [
+    "vitb16",
+    "vitb16_metaclip"
+  ],
+  "_cluster_b_models": [
+    "vitb16_openclip"
+  ],
+  "cluster_a_rows": {
+    "conv": {
+      "values": [
+        0.7,
+        0.3
+      ],
+      "mean": 0.5,
+      "std": 0.19999999999999998,
+      "tag": "SUPPRESS"
+    },
+    "Layer_0_attn": {
+      "values": [
+        1.0,
+        0.6
+      ],
+      "mean": 0.8,
+      "std": 0.2,
+      "tag": "CONTESTED"
+    },
+    "Layer_0_ffn": {
+      "values": [
+        0.0,
+        1.0
+      ],
+      "mean": 0.5,
+      "std": 0.5,
+      "tag": "CONTESTED"
+    },
+    "Layer_1_attn": {
+      "values": [
+        1.0,
+        1.0
+      ],
+      "mean": 1.0,
+      "std": 0.0,
+      "tag": "KEEP"
+    },
+    "Layer_1_ffn": {
+      "values": [
+        1.0,
+        1.0
+      ],
+      "mean": 1.0,
+      "std": 0.0,
+      "tag": "KEEP"
+    },
+    "Layer_2_attn": {
+      "values": [
+        0.0,
+        0.0
+      ],
+      "mean": 0.0,
+      "std": 0.0,
+      "tag": "SUPPRESS"
+    },
+    "Layer_5_attn": {
+      "values": [
+        0.7,
+        1.0
+      ],
+      "mean": 0.85,
+      "std": 0.15000000000000002,
+      "tag": "CONTESTED"
+    },
+    "Layer_5_ffn": {
+      "values": [
+        0.7,
+        0.0
+      ],
+      "mean": 0.35,
+      "std": 0.35,
+      "tag": "SUPPRESS"
+    },
+    "Layer_6_ffn": {
+      "values": [
+        1.0,
+        0.2
+      ],
+      "mean": 0.6,
+      "std": 0.4,
+      "tag": "CONTESTED"
+    },
+    "Layer_7_attn": {
+      "values": [
+        0.0,
+        0.9
+      ],
+      "mean": 0.45,
+      "std": 0.45,
+      "tag": "CONTESTED"
+    },
+    "Layer_7_ffn": {
+      "values": [
+        0.2,
+        0.1
+      ],
+      "mean": 0.15000000000000002,
+      "std": 0.05,
+      "tag": "SUPPRESS"
+    },
+    "Layer_8_ffn": {
+      "values": [
+        0.6,
+        0.7
+      ],
+      "mean": 0.6499999999999999,
+      "std": 0.04999999999999999,
+      "tag": "SUPPRESS"
+    },
+    "Layer_9_attn": {
+      "values": [
+        0.3,
+        0.9
+      ],
+      "mean": 0.6,
+      "std": 0.30000000000000004,
+      "tag": "CONTESTED"
+    },
+    "Layer_9_ffn": {
+      "values": [
+        0.4,
+        0.8
+      ],
+      "mean": 0.6000000000000001,
+      "std": 0.2,
+      "tag": "CONTESTED"
+    }
+  },
+  "cluster_a_suppress": [
+    "conv",
+    "Layer_2_attn",
+    "Layer_5_ffn",
+    "Layer_7_ffn",
+    "Layer_8_ffn"
+  ],
+  "cluster_a_keep": [
+    "Layer_1_attn",
+    "Layer_1_ffn"
+  ],
+  "cluster_a_contested": [
+    "Layer_0_attn",
+    "Layer_0_ffn",
+    "Layer_5_attn",
+    "Layer_6_ffn",
+    "Layer_7_attn",
+    "Layer_9_attn",
+    "Layer_9_ffn"
+  ],
+  "cluster_b_own_residual": {
+    "conv": 0.5,
+    "Layer_0_attn": 1.0,
+    "Layer_0_ffn": 0.3,
+    "Layer_1_attn": 1.0,
+    "Layer_1_ffn": 0.2,
+    "Layer_2_attn": 1.0,
+    "Layer_5_attn": 0.0,
+    "Layer_5_ffn": 1.0,
+    "Layer_6_ffn": 1.0,
+    "Layer_7_attn": 0.0,
+    "Layer_7_ffn": 0.7,
+    "Layer_8_ffn": 0.3,
+    "Layer_9_attn": 0.4,
+    "Layer_9_ffn": 0.3
+  },
+  "cluster_shared_vectors": {
+    "cluster_a": {
+      "conv": 0.5,
+      "Layer_2_attn": 0.0,
+      "Layer_5_ffn": 0.35,
+      "Layer_7_ffn": 0.15,
+      "Layer_8_ffn": 0.65,
+      "Layer_1_attn": 1.0,
+      "Layer_1_ffn": 1.0
+    },
+    "cluster_b": {
+      "conv": 0.5,
+      "Layer_0_attn": 1.0,
+      "Layer_0_ffn": 0.3,
+      "Layer_1_attn": 1.0,
+      "Layer_1_ffn": 0.2,
+      "Layer_2_attn": 1.0,
+      "Layer_5_attn": 0.0,
+      "Layer_5_ffn": 1.0,
+      "Layer_6_ffn": 1.0,
+      "Layer_7_attn": 0.0,
+      "Layer_7_ffn": 0.7,
+      "Layer_8_ffn": 0.3,
+      "Layer_9_attn": 0.4,
+      "Layer_9_ffn": 0.3
+    }
+  }
+}

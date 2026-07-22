@@ -1,0 +1,465 @@
+{
+  "_contested_paths_from_phase1": [
+    "conv",
+    "Layer_0_attn",
+    "Layer_0_ffn",
+    "Layer_1_attn",
+    "Layer_1_ffn",
+    "Layer_2_attn",
+    "Layer_3_attn",
+    "Layer_4_ffn",
+    "Layer_5_attn",
+    "Layer_5_ffn",
+    "Layer_6_attn",
+    "Layer_6_ffn",
+    "Layer_7_attn",
+    "Layer_7_ffn",
+    "Layer_8_ffn",
+    "Layer_9_attn"
+  ],
+  "_clusters": {
+    "standard_clip": [
+      "vitb16",
+      "vitb16_openclip",
+      "vitb16_metaclip"
+    ],
+    "eva": [
+      "eva_b"
+    ]
+  },
+  "cluster_results": {
+    "standard_clip": {
+      "contexts": [
+        "vitb16/voc21",
+        "vitb16/cityscapes",
+        "vitb16_openclip/voc21",
+        "vitb16_openclip/cityscapes",
+        "vitb16_metaclip/voc21",
+        "vitb16_metaclip/cityscapes"
+      ],
+      "rows": {
+        "conv": {
+          "values": [
+            0.7,
+            0.7,
+            0.5,
+            1.0,
+            0.8,
+            1.0
+          ],
+          "mean": 0.7833333333333333,
+          "std": 0.17716909687891083,
+          "tag": "CONTESTED"
+        },
+        "Layer_0_attn": {
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            0.1,
+            1.0,
+            1.0
+          ],
+          "mean": 0.85,
+          "std": 0.33541019662496846,
+          "tag": "KEEP"
+        },
+        "Layer_0_ffn": {
+          "values": [
+            0.0,
+            0.4,
+            0.4,
+            0.1,
+            1.0,
+            0.8
+          ],
+          "mean": 0.45,
+          "std": 0.3547299442298794,
+          "tag": "CONTESTED"
+        },
+        "Layer_1_attn": {
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            0.7,
+            1.0,
+            1.0
+          ],
+          "mean": 0.9500000000000001,
+          "std": 0.1118033988749895,
+          "tag": "KEEP"
+        },
+        "Layer_1_ffn": {
+          "values": [
+            1.0,
+            1.0,
+            0.0,
+            0.7,
+            1.0,
+            0.6
+          ],
+          "mean": 0.7166666666666667,
+          "std": 0.35784850922639816,
+          "tag": "CONTESTED"
+        },
+        "Layer_2_attn": {
+          "values": [
+            0.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "mean": 0.6666666666666666,
+          "std": 0.4714045207910317,
+          "tag": "CONTESTED"
+        },
+        "Layer_3_attn": {
+          "values": [
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+            0.2,
+            0.4
+          ],
+          "mean": 0.43333333333333335,
+          "std": 0.42295258468165065,
+          "tag": "CONTESTED"
+        },
+        "Layer_4_ffn": {
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.6,
+            1.0
+          ],
+          "mean": 0.9333333333333332,
+          "std": 0.14907119849998599,
+          "tag": "KEEP"
+        },
+        "Layer_5_attn": {
+          "values": [
+            0.4,
+            1.0,
+            0.0,
+            1.0,
+            1.0,
+            0.7
+          ],
+          "mean": 0.6833333333333332,
+          "std": 0.3760171390892826,
+          "tag": "CONTESTED"
+        },
+        "Layer_5_ffn": {
+          "values": [
+            0.4,
+            0.4,
+            1.0,
+            1.0,
+            0.2,
+            1.0
+          ],
+          "mean": 0.6666666666666666,
+          "std": 0.33993463423951903,
+          "tag": "CONTESTED"
+        },
+        "Layer_6_attn": {
+          "values": [
+            0.8,
+            1.0,
+            0.0,
+            0.8,
+            1.0,
+            1.0
+          ],
+          "mean": 0.7666666666666666,
+          "std": 0.35433819375782166,
+          "tag": "CONTESTED"
+        },
+        "Layer_6_ffn": {
+          "values": [
+            0.7,
+            0.8,
+            1.0,
+            1.0,
+            0.4,
+            1.0
+          ],
+          "mean": 0.8166666666666668,
+          "std": 0.21921577396609843,
+          "tag": "CONTESTED"
+        },
+        "Layer_7_attn": {
+          "values": [
+            0.0,
+            0.9,
+            0.1,
+            1.0,
+            0.1,
+            0.9
+          ],
+          "mean": 0.5,
+          "std": 0.4358898943540674,
+          "tag": "CONTESTED"
+        },
+        "Layer_7_ffn": {
+          "values": [
+            0.3,
+            0.7,
+            1.0,
+            1.0,
+            0.7,
+            0.6
+          ],
+          "mean": 0.7166666666666667,
+          "std": 0.24094720491334934,
+          "tag": "CONTESTED"
+        },
+        "Layer_8_ffn": {
+          "values": [
+            0.7,
+            1.0,
+            0.6,
+            1.0,
+            0.8,
+            0.7
+          ],
+          "mean": 0.7999999999999999,
+          "std": 0.15275252316519466,
+          "tag": "CONTESTED"
+        },
+        "Layer_9_attn": {
+          "values": [
+            0.3,
+            0.0,
+            0.3,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "mean": 0.26666666666666666,
+          "std": 0.35433819375782166,
+          "tag": "SUPPRESS"
+        }
+      },
+      "suppress": [
+        "Layer_9_attn"
+      ],
+      "keep": [
+        "Layer_0_attn",
+        "Layer_1_attn",
+        "Layer_4_ffn"
+      ],
+      "contested": [
+        "conv",
+        "Layer_0_ffn",
+        "Layer_1_ffn",
+        "Layer_2_attn",
+        "Layer_3_attn",
+        "Layer_5_attn",
+        "Layer_5_ffn",
+        "Layer_6_attn",
+        "Layer_6_ffn",
+        "Layer_7_attn",
+        "Layer_7_ffn",
+        "Layer_8_ffn"
+      ]
+    },
+    "eva": {
+      "contexts": [
+        "eva_b/voc21",
+        "eva_b/cityscapes"
+      ],
+      "rows": {
+        "conv": {
+          "values": [
+            0.9,
+            0.9
+          ],
+          "mean": 0.9,
+          "std": 0.0,
+          "tag": "CONTESTED"
+        },
+        "Layer_0_attn": {
+          "values": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "std": 0.0,
+          "tag": "KEEP"
+        },
+        "Layer_0_ffn": {
+          "values": [
+            0.8,
+            0.7
+          ],
+          "mean": 0.75,
+          "std": 0.050000000000000044,
+          "tag": "CONTESTED"
+        },
+        "Layer_1_attn": {
+          "values": [
+            0.0,
+            0.5
+          ],
+          "mean": 0.25,
+          "std": 0.25,
+          "tag": "SUPPRESS"
+        },
+        "Layer_1_ffn": {
+          "values": [
+            0.6,
+            1.0
+          ],
+          "mean": 0.8,
+          "std": 0.2,
+          "tag": "CONTESTED"
+        },
+        "Layer_2_attn": {
+          "values": [
+            0.8,
+            0.9
+          ],
+          "mean": 0.8500000000000001,
+          "std": 0.04999999999999999,
+          "tag": "CONTESTED"
+        },
+        "Layer_3_attn": {
+          "values": [
+            0.8,
+            0.4
+          ],
+          "mean": 0.6000000000000001,
+          "std": 0.2,
+          "tag": "CONTESTED"
+        },
+        "Layer_4_ffn": {
+          "values": [
+            0.0,
+            0.0
+          ],
+          "mean": 0.0,
+          "std": 0.0,
+          "tag": "SUPPRESS"
+        },
+        "Layer_5_attn": {
+          "values": [
+            0.2,
+            1.0
+          ],
+          "mean": 0.6,
+          "std": 0.4,
+          "tag": "CONTESTED"
+        },
+        "Layer_5_ffn": {
+          "values": [
+            0.2,
+            1.0
+          ],
+          "mean": 0.6,
+          "std": 0.4,
+          "tag": "CONTESTED"
+        },
+        "Layer_6_attn": {
+          "values": [
+            0.0,
+            1.0
+          ],
+          "mean": 0.5,
+          "std": 0.5,
+          "tag": "CONTESTED"
+        },
+        "Layer_6_ffn": {
+          "values": [
+            0.5,
+            0.2
+          ],
+          "mean": 0.35,
+          "std": 0.15,
+          "tag": "SUPPRESS"
+        },
+        "Layer_7_attn": {
+          "values": [
+            0.6,
+            1.0
+          ],
+          "mean": 0.8,
+          "std": 0.2,
+          "tag": "CONTESTED"
+        },
+        "Layer_7_ffn": {
+          "values": [
+            0.6,
+            0.4
+          ],
+          "mean": 0.5,
+          "std": 0.09999999999999998,
+          "tag": "SUPPRESS"
+        },
+        "Layer_8_ffn": {
+          "values": [
+            0.5,
+            0.4
+          ],
+          "mean": 0.45,
+          "std": 0.04999999999999999,
+          "tag": "SUPPRESS"
+        },
+        "Layer_9_attn": {
+          "values": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "std": 0.0,
+          "tag": "KEEP"
+        }
+      },
+      "suppress": [
+        "Layer_1_attn",
+        "Layer_4_ffn",
+        "Layer_6_ffn",
+        "Layer_7_ffn",
+        "Layer_8_ffn"
+      ],
+      "keep": [
+        "Layer_0_attn",
+        "Layer_9_attn"
+      ],
+      "contested": [
+        "conv",
+        "Layer_0_ffn",
+        "Layer_1_ffn",
+        "Layer_2_attn",
+        "Layer_3_attn",
+        "Layer_5_attn",
+        "Layer_5_ffn",
+        "Layer_6_attn",
+        "Layer_7_attn"
+      ]
+    }
+  },
+  "cluster_shared_vectors": {
+    "standard_clip": {
+      "Layer_9_attn": 0.27,
+      "Layer_0_attn": 0.85,
+      "Layer_1_attn": 0.95,
+      "Layer_4_ffn": 0.93
+    },
+    "eva": {
+      "Layer_1_attn": 0.25,
+      "Layer_4_ffn": 0.0,
+      "Layer_6_ffn": 0.35,
+      "Layer_7_ffn": 0.5,
+      "Layer_8_ffn": 0.45,
+      "Layer_0_attn": 1.0,
+      "Layer_9_attn": 1.0
+    }
+  }
+}
