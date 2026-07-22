@@ -163,12 +163,13 @@ if __name__ == '__main__':
     parser.add_argument('--n-images', type=int, default=24)
     parser.add_argument('--out-dir', default='path_analysis_results')
     parser.add_argument('--n-rounds', type=int, default=3)
-    parser.add_argument('--grid-step', type=float, default=0.25, help='candidate grid spacing, e.g. 0.1 for 0.0..1.0 step 0.1')
+    parser.add_argument('--grid-step', type=float, default=0.25, help='number of candidate intervals spanning [min-weight, 1.0], e.g. 0.25 -> 5 points')
+    parser.add_argument('--min-weight', type=float, default=0.0, help='floor of the candidate grid (e.g. 0.1 to forbid fully zeroing out a path)')
     parser.add_argument('--order', default='gain_desc', choices=ORDER_MODES)
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--out-suffix', default='')
     args = parser.parse_args()
     n_steps = int(round(1.0 / args.grid_step))
-    candidates = [round(i * args.grid_step, 4) for i in range(n_steps + 1)]
+    candidates = [round(args.min_weight + i * (1.0 - args.min_weight) / n_steps, 4) for i in range(n_steps + 1)]
     run_greedy(args.model, args.dataset, args.n_images, args.out_dir, candidates, args.n_rounds,
                args.order, args.seed, args.out_suffix)
