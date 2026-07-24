@@ -1,0 +1,8 @@
+cfg_coco_object_openclip_b16
+aAcc: 71.47
+mIoU: 28.63
+mAcc: 50.39
+Model: ViT-B-16
+CLIP: laion2b_s34b_b88k
+VFM: dino
+Dataset: COCOObjectDataset

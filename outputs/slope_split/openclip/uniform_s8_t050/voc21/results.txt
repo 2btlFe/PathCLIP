@@ -1,0 +1,8 @@
+cfg_voc21_openclip_b16
+aAcc: 81.65
+mIoU: 48.16
+mAcc: 70.19
+Model: ViT-B-16
+CLIP: laion2b_s34b_b88k
+VFM: dino
+Dataset: PascalVOCDataset

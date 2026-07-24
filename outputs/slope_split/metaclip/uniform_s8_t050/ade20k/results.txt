@@ -1,0 +1,8 @@
+cfg_ade20k_metaclip_b16
+aAcc: 45.18
+mIoU: 16.61
+mAcc: 37.5
+Model: ViT-B-16-quickgelu
+CLIP: metaclip_fullcc
+VFM: dino
+Dataset: ADE20KDataset

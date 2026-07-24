@@ -46,7 +46,7 @@ def load_all(models, datasets, suffix, in_dir):
     return data, missing
 
 
-def detect(models, datasets, suffix, in_dir, thresholds=(0.70, 0.80, 0.90)):
+def detect(models, datasets, suffix, in_dir, thresholds=(0.70, 0.80, 0.90), midpoint=MIDPOINT):
     data, missing = load_all(models, datasets, suffix, in_dir)
     if missing:
         print(f'WARNING: {len(missing)} context file(s) missing:')
@@ -61,7 +61,7 @@ def detect(models, datasets, suffix, in_dir, thresholds=(0.70, 0.80, 0.90)):
     rows = []
     for p in path_keys:
         vals = np.array([data[c]['autoregressive_final']['weights'][p] for c in contexts])
-        is_keep = vals >= MIDPOINT
+        is_keep = vals >= midpoint
         n_keep = int(is_keep.sum())
         n_suppress = n_ctx - n_keep
         majority_frac = max(n_keep, n_suppress) / n_ctx
@@ -104,9 +104,11 @@ if __name__ == '__main__':
     parser.add_argument('--in-dir', default='path_analysis_results')
     parser.add_argument('--out-file', default='path_analysis_results/path_consensus_phase1.json')
     parser.add_argument('--thresholds', default='0.70,0.80,0.90')
+    parser.add_argument('--midpoint', type=float, default=MIDPOINT,
+                         help='keep/suppress split point; use grid midpoint, e.g. 0.65 for a [0.3,1.0] grid')
     args = parser.parse_args()
     result = detect(args.models.split(','), args.datasets.split(','), args.suffix, args.in_dir,
-                     tuple(float(x) for x in args.thresholds.split(',')))
+                     tuple(float(x) for x in args.thresholds.split(',')), args.midpoint)
     with open(args.out_file, 'w') as f:
         json.dump(result, f, indent=2)
     print(f'\nSaved -> {args.out_file}')
