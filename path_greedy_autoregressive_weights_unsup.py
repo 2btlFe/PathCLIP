@@ -96,7 +96,65 @@ def embed_maskclip(visual, s_lnd):
     return F.normalize(x, dim=-1)
 
 
-def setup_unsup_imagenet_s(model_key, n_images, dataset_size, pseudo_paths, svd_debias_s=0):
+@torch.no_grad()
+def embed_cls_maskclip(visual, cls_lnd):
+    """CLS-position analogue of embed_maskclip. The MaskCLIP trick is
+    'each token attends only to itself' (identity attention); for a SINGLE
+    token that self-attention softmax is trivially 1.0, so the attention
+    output collapses to out_proj(v) of that token's own value -- no
+    softmax/bmm needed. cls_lnd: (1, B, D_int) LND, the CLS position's
+    reconstructed residual value only (no patches). Returns (B, D_emb)
+    L2-normalized CLS embeddings.
+    """
+    last_blk = visual.transformer.resblocks[-1]
+    attn_layer = last_blk.attn
+    x = last_blk.ln_1(cls_lnd)
+    _, _, v = F.linear(x, attn_layer.in_proj_weight, attn_layer.in_proj_bias).chunk(3, dim=-1)
+    attn_out = attn_layer.out_proj(v)      # (1, B, D_int)
+    x = attn_out.permute(1, 0, 2)          # (B, 1, D_int)
+    x = visual.ln_post(x.float())
+    x = x @ visual.proj.float()            # (B, 1, D_emb)
+    return F.normalize(x.squeeze(1), dim=-1)
+
+
+def js_divergence(p, q, eps=1e-8):
+    """Jensen-Shannon divergence between two (..., n_classes) probability
+    distributions, last dim normalized (sums to 1). Symmetric, bounded in
+    [0, ln 2]. Returns per-row divergence, same leading shape as p/q minus
+    the class dim."""
+    p = p.clamp_min(eps)
+    q = q.clamp_min(eps)
+    m = 0.5 * (p + q)
+    kl_pm = (p * (p / m).log()).sum(dim=-1)
+    kl_qm = (q * (q / m).log()).sum(dim=-1)
+    return 0.5 * kl_pm + 0.5 * kl_qm
+
+
+def kl_divergence(p, q, eps=1e-8):
+    """KL(p || q), per-row, last dim normalized probability distributions."""
+    p = p.clamp_min(eps)
+    q = q.clamp_min(eps)
+    return (p * (p / q).log()).sum(dim=-1)
+
+
+def tv_distance(p, q):
+    """Total variation distance: 0.5 * L1(p, q). No log term (unlike KL/JS)
+    so no blow-up as probabilities approach 0 -- just linear in the raw
+    probability-mass difference. Bounded in [0, 1]."""
+    return 0.5 * (p - q).abs().sum(dim=-1)
+
+
+def hellinger_distance(p, q, eps=1e-8):
+    """Hellinger distance: (1/sqrt(2)) * L2(sqrt(p), sqrt(q)). Also no log
+    term -- uses a sqrt compression instead, which is gentler than KL/JS's
+    log on near-zero probabilities. Bounded in [0, 1]."""
+    p = p.clamp_min(eps)
+    q = q.clamp_min(eps)
+    return (0.5 * ((p.sqrt() - q.sqrt()) ** 2).sum(dim=-1)).sqrt()
+
+
+def setup_unsup_imagenet_s(model_key, n_images, dataset_size, pseudo_paths, svd_debias_s=0,
+                            alignment_mode='real', cls_align_metric='js', cls_logit_scale=None):
     import open_clip
 
     cfg = MODELS[model_key]
@@ -136,6 +194,7 @@ def setup_unsup_imagenet_s(model_key, n_images, dataset_size, pseudo_paths, svd_
     capture = pa.VisCapture()
     visual.weight_policy = capture
     all_paths = {k: [] for k in path_keys}
+    all_cls_paths = {k: [] for k in path_keys}
     for b0 in range(0, N, pa.BATCH):
         b1 = min(b0 + pa.BATCH, N)
         batch = torch.stack(imgs[b0:b1]).to(DEVICE).half()
@@ -143,8 +202,33 @@ def setup_unsup_imagenet_s(model_key, n_images, dataset_size, pseudo_paths, svd_
         paths = capture.paths
         for k in path_keys:
             all_paths[k].append(paths[k][1:, :, :].float().cpu())
+            all_cls_paths[k].append(paths[k][0:1, :, :].float().cpu())
     gpu_paths = {k: torch.cat(all_paths[k], dim=1).to(DEVICE) for k in path_keys}  # (N_patch, N, D_int)
+    gpu_cls_paths = {k: torch.cat(all_cls_paths[k], dim=1).to(DEVICE) for k in path_keys}  # (1, N, D_int)
     N_patch, _, D_internal = gpu_paths[path_keys[0]].shape
+
+    # --- GT-based FG/BG semantic separability: for each image, mean-pool the
+    # (weighted) patch embeddings separately over GT-foreground and GT-background
+    # patches (masks_locality, always-with-background variant), dot each pooled
+    # embedding with the SAME class text prototypes, and score = how DISSIMILAR
+    # the two resulting per-class logit profiles are. Uses real GT masks (not
+    # self-referential) but is a genuinely different signal from real_alignment's
+    # per-patch pixel accuracy -- it asks "does this path let FG and BG read as
+    # different things to the text classifier" rather than "is each patch's
+    # argmax correct."
+    fg_mask_t = bg_mask_t = valid_img = valid_img_fg = None
+    if alignment_mode in ('fgbg_sep', 'fg_cls_consistency'):
+        n_fg_classes = len(wnids)
+        fg_mask_t = torch.zeros(N, N_patch, dtype=torch.bool, device=DEVICE)
+        bg_mask_t = torch.zeros(N, N_patch, dtype=torch.bool, device=DEVICE)
+        for i in range(N):
+            ml = masks_locality[i].ravel()
+            fg_mask_t[i] = torch.from_numpy((ml >= 1) & (ml <= n_fg_classes)).to(DEVICE)
+            bg_mask_t[i] = torch.from_numpy(ml == 0).to(DEVICE)
+        valid_img = (fg_mask_t.sum(dim=1) > 0) & (bg_mask_t.sum(dim=1) > 0)
+        valid_img_fg = fg_mask_t.sum(dim=1) > 0
+        print(f'  {alignment_mode}: {valid_img.sum().item()}/{N} images have both FG and BG patches, '
+              f'{valid_img_fg.sum().item()}/{N} have FG patches')
 
     def to_full(cumsum_fp32):
         s = cumsum_fp32.half()
@@ -163,34 +247,109 @@ def setup_unsup_imagenet_s(model_key, n_images, dataset_size, pseudo_paths, svd_
 
     base_sum = sum(gpu_paths[k].float() for k in path_keys)
 
-    def evaluate(cumsum_fp32):
+    # --- CLS-token self-referential "unsupervised alignment": baseline (all
+    # paths=1) CLS zero-shot logit against the class prototypes IS the pseudo
+    # target -- no GT label needed, alignment(w) = how closely the candidate
+    # weight vector's OWN CLS-based zero-shot logit DISTRIBUTION reproduces
+    # that baseline distribution (softmax over classes, at the model's own
+    # learned logit_scale, matching the standard CLIP zero-shot convention).
+    cls_baseline_probs = None
+    logit_scale = None
+    if alignment_mode == 'unsup_cls':
+        logit_scale = cls_logit_scale if cls_logit_scale is not None else model.logit_scale.exp().item()
+        cls_base_sum = sum(gpu_cls_paths[k].float() for k in path_keys)  # (1, N, D_int)
+        e_cls_baseline = embed_cls_maskclip(visual, cls_base_sum.half())
+        cls_baseline_logits = e_cls_baseline @ tf_nobg.T  # (N, n_classes_nobg), cosine sim
+        cls_baseline_probs = F.softmax(cls_baseline_logits * logit_scale, dim=-1)
+        print(f'  CLS-based unsupervised alignment: baseline (all-ones) CLS zero-shot '
+              f'distribution (logit_scale={logit_scale:.1f}) computed as the self-referential '
+              f'pseudo target (no GT labels used); score metric={cls_align_metric}')
+
+    def evaluate(cumsum_fp32, w=None):
         e_w = embed_maskclip(visual, to_full(cumsum_fp32))
         A_w = torch.bmm(e_w, e_w.transpose(1, 2))
         diff2 = (A_w - A_pseudo) ** 2
         unsup_locality = -diff2[eye_mask.expand_as(diff2)].mean().item()
-        # reference-only (NOT used by the search): real supervised alignment
+        # reference-only (also computed in unsup_cls mode, cheap): real supervised alignment
         logits_nobg = F.normalize(e_w, dim=-1) @ tf_nobg.T
         c, t = pa.pixel_acc(logits_nobg, masks_clip)
         real_alignment = c / t if t > 0 else 0.0
-        return unsup_locality, real_alignment
+
+        if alignment_mode == 'unsup_cls':
+            cls_cumsum = sum(w[k] * gpu_cls_paths[k].float() for k in path_keys)
+            e_cls = embed_cls_maskclip(visual, cls_cumsum.half())
+            logits_cls = e_cls @ tf_nobg.T
+            probs_cls = F.softmax(logits_cls * logit_scale, dim=-1)
+            if cls_align_metric == 'cosine':
+                unsup_cls_alignment = F.cosine_similarity(logits_cls, cls_baseline_logits, dim=-1).mean().item()
+            elif cls_align_metric == 'kl':
+                unsup_cls_alignment = -kl_divergence(cls_baseline_probs, probs_cls).mean().item()
+            elif cls_align_metric == 'tv':
+                unsup_cls_alignment = -tv_distance(cls_baseline_probs, probs_cls).mean().item()
+            elif cls_align_metric == 'hellinger':
+                unsup_cls_alignment = -hellinger_distance(cls_baseline_probs, probs_cls).mean().item()
+            else:  # 'js' (default): symmetric, bounded [0, ln2] -- negated so higher=better, 0=perfect match
+                unsup_cls_alignment = -js_divergence(cls_baseline_probs, probs_cls).mean().item()
+            return unsup_locality, unsup_cls_alignment, real_alignment
+
+        if alignment_mode == 'fgbg_sep':
+            fg_sum = (e_w * fg_mask_t.unsqueeze(-1)).sum(dim=1)
+            fg_cnt = fg_mask_t.sum(dim=1, keepdim=True).clamp_min(1)
+            fg_emb = F.normalize(fg_sum / fg_cnt, dim=-1)
+            bg_sum = (e_w * bg_mask_t.unsqueeze(-1)).sum(dim=1)
+            bg_cnt = bg_mask_t.sum(dim=1, keepdim=True).clamp_min(1)
+            bg_emb = F.normalize(bg_sum / bg_cnt, dim=-1)
+            logit_fg = fg_emb @ tf_nobg.T
+            logit_bg = bg_emb @ tf_nobg.T
+            # -cosine_similarity: identical FG/BG logit profiles (cos=1, NOT
+            # separated) -> score=-1 (worst); opposite profiles (cos=-1,
+            # well separated) -> score=+1 (best). Only images with both FG
+            # and BG patches present contribute.
+            dissim = -F.cosine_similarity(logit_fg, logit_bg, dim=-1)
+            fgbg_score = dissim[valid_img].mean().item() if valid_img.any() else 0.0
+            return unsup_locality, fgbg_score, real_alignment
+
+        if alignment_mode == 'fg_cls_consistency':
+            # GT-foreground patch-pooled logit vs the (path-decomposed) CLS
+            # token's own logit, for the SAME weight w -- a self-consistency
+            # check: does the model's global CLS summary agree with what the
+            # actual foreground content says? Unlike fgbg_sep (wants FG/BG
+            # DISSIMILAR), here we want FG and CLS SIMILAR (CLS is supposed
+            # to represent the foreground/main-subject), so score = +cosine
+            # similarity directly (higher = more consistent = better).
+            fg_sum = (e_w * fg_mask_t.unsqueeze(-1)).sum(dim=1)
+            fg_cnt = fg_mask_t.sum(dim=1, keepdim=True).clamp_min(1)
+            fg_emb = F.normalize(fg_sum / fg_cnt, dim=-1)
+            logit_fg = fg_emb @ tf_nobg.T
+            cls_cumsum = sum(w[k] * gpu_cls_paths[k].float() for k in path_keys)
+            e_cls = embed_cls_maskclip(visual, cls_cumsum.half())
+            logit_cls = e_cls @ tf_nobg.T
+            sim = F.cosine_similarity(logit_fg, logit_cls, dim=-1)
+            fg_cls_score = sim[valid_img_fg].mean().item() if valid_img_fg.any() else 0.0
+            return unsup_locality, fg_cls_score, real_alignment
+
+        return unsup_locality, real_alignment, real_alignment
 
     return path_keys, gpu_paths, base_sum, evaluate
 
 
 def run_greedy_unsup(model_key, dataset_size, n_images, out_dir, candidates=CANDIDATES, n_rounds=10,
                       order_mode='gain_desc', seed=0, out_suffix='', anneal_stages=None,
-                      pseudo_paths=('Layer_3_attn', 'Layer_4_attn'), align_weight=0.0, svd_debias_s=0):
+                      pseudo_paths=('Layer_3_attn', 'Layer_4_attn'), align_weight=0.0, svd_debias_s=0,
+                      alignment_mode='real', cls_align_metric='js', cls_logit_scale=None):
     miou_weight = 1.0 - align_weight
     def score(v):
         return miou_weight * v[0] + align_weight * v[1]
 
     print(f'\n{"="*65}\n  {model_key} | imagenet_s{dataset_size} | UNSUPERVISED-locality greedy '
           f'autoregressive (pseudo_paths={pseudo_paths}, svd_debias_s={svd_debias_s}, '
-          f'grid={len(candidates)}, order={order_mode}, '
+          f'alignment_mode={alignment_mode}, cls_align_metric={cls_align_metric}, '
+          f'cls_logit_scale={cls_logit_scale}, grid={len(candidates)}, order={order_mode}, '
           f'anneal={anneal_stages}, score=unsup_loc*{miou_weight:.2f}+align*{align_weight:.2f})\n{"="*65}')
 
     path_keys, gpu_paths, base_sum, evaluate = setup_unsup_imagenet_s(
-        model_key, n_images, dataset_size, list(pseudo_paths), svd_debias_s=svd_debias_s)
+        model_key, n_images, dataset_size, list(pseudo_paths), svd_debias_s=svd_debias_s,
+        alignment_mode=alignment_mode, cls_align_metric=cls_align_metric, cls_logit_scale=cls_logit_scale)
 
     deltas = {k: gpu_paths[k].float() for k in path_keys}
     P = len(path_keys)
@@ -201,11 +360,12 @@ def run_greedy_unsup(model_key, dataset_size, n_images, out_dir, candidates=CAND
             wk = w[k]
             if wk != 1.0:
                 cumsum = cumsum - (1.0 - wk) * deltas[k]
-        return evaluate(cumsum)
+        return evaluate(cumsum, w)
 
     w1 = {k: 1.0 for k in path_keys}
     baseline_v = eval_w(w1)
-    print(f'  baseline (all=1): unsup_locality={baseline_v[0]:.6f} real_alignment={baseline_v[1]:.4f}')
+    print(f'  baseline (all=1): unsup_locality={baseline_v[0]:.6f} align[{alignment_mode}]={baseline_v[1]:.6f} '
+          f'real_alignment(ref)={baseline_v[2]:.4f}')
 
     baseline_score = score(baseline_v)
     single_drop_gain = {}
@@ -253,13 +413,16 @@ def run_greedy_unsup(model_key, dataset_size, n_images, out_dir, candidates=CAND
                 changed = True
             w[k] = best_val
         final_v = eval_w(w)
-        print(f'  round {rnd+1}: unsup_locality={final_v[0]:.6f} real_alignment={final_v[1]:.4f} changed={changed}')
-        history.append({'round': rnd + 1, 'weights': dict(w), 'unsup_locality': final_v[0], 'real_alignment': final_v[1]})
+        print(f'  round {rnd+1}: unsup_locality={final_v[0]:.6f} align[{alignment_mode}]={final_v[1]:.6f} '
+              f'real_alignment(ref)={final_v[2]:.4f} changed={changed}')
+        history.append({'round': rnd + 1, 'weights': dict(w), 'unsup_locality': final_v[0],
+                         'search_align_metric': final_v[1], 'real_alignment': final_v[2]})
         if not changed and not anneal_stages:
             break
 
     final_v = eval_w(w)
-    print(f'  FINAL: unsup_locality={final_v[0]:.6f} real_alignment={final_v[1]:.4f} '
+    print(f'  FINAL: unsup_locality={final_v[0]:.6f} align[{alignment_mode}]={final_v[1]:.6f} '
+          f'real_alignment(ref)={final_v[2]:.4f} '
           f'score={score(final_v):.6f} (baseline score={baseline_score:.6f}, '
           f'delta={score(final_v)-baseline_score:+.6f})  vs naive delta={score(naive_v)-baseline_score:+.6f}')
     suppressed = {k: v for k, v in w.items() if v < 0.9}
@@ -272,13 +435,17 @@ def run_greedy_unsup(model_key, dataset_size, n_images, out_dir, candidates=CAND
         '_path_keys': path_keys, '_candidates': candidates, '_n_rounds_budget': n_rounds,
         '_order_mode': order_mode, '_seed': seed, '_anneal_stages': anneal_stages,
         '_align_weight': align_weight, '_pseudo_paths': list(pseudo_paths), '_svd_debias_s': svd_debias_s,
-        'baseline': {'unsup_locality': baseline_v[0], 'real_alignment': baseline_v[1]},
+        '_alignment_mode': alignment_mode, '_cls_align_metric': cls_align_metric if alignment_mode == 'unsup_cls' else None,
+        # 'real_alignment' is ALWAYS the true GT-mask pixel-accuracy metric (reference only,
+        # never used by the search when alignment_mode='unsup_cls'). 'search_align_metric' is
+        # whatever alignment_mode actually optimized (== real_alignment when mode='real').
+        'baseline': {'unsup_locality': baseline_v[0], 'search_align_metric': baseline_v[1], 'real_alignment': baseline_v[2]},
         'order': order,
         'single_drop_gain': single_drop_gain,
         'single_drop_best': single_drop_best,
-        'naive_combo': {'weights': naive_w, 'unsup_locality': naive_v[0], 'real_alignment': naive_v[1]},
+        'naive_combo': {'weights': naive_w, 'unsup_locality': naive_v[0], 'search_align_metric': naive_v[1], 'real_alignment': naive_v[2]},
         'autoregressive_history': history,
-        'autoregressive_final': {'weights': w, 'unsup_locality': final_v[0], 'real_alignment': final_v[1]},
+        'autoregressive_final': {'weights': w, 'unsup_locality': final_v[0], 'search_align_metric': final_v[1], 'real_alignment': final_v[2]},
     }
     suffix = out_suffix if out_suffix else '_unsup'
     out_path = os.path.join(out_dir, f'path_greedy_autoregressive{suffix}_imagenet_s{dataset_size}_{model_key}.json')
@@ -312,6 +479,33 @@ if __name__ == '__main__':
                               'own (N_patch, D) pseudo-path feature matrix onto the orthogonal '
                               'complement of its top-s right singular vectors (removes the dominant '
                               '-- hypothesized positional/structural -- subspace). 0 = disabled.')
+    parser.add_argument('--alignment-mode', default='real',
+                         choices=['real', 'unsup_cls', 'fgbg_sep', 'fg_cls_consistency'],
+                         help='"real" (default): GT-mask pixel-accuracy alignment (supervised). '
+                              '"unsup_cls": fully label-free -- CLS token is path-decomposed too; '
+                              'the baseline (all-ones) CLS zero-shot logit against class prototypes '
+                              'is the self-referential pseudo target, scored via --cls-align-metric. '
+                              '"fgbg_sep": GT-mask-based (supervised) but not accuracy-based -- mean-pool '
+                              'patch embeddings separately over GT-foreground and GT-background patches, '
+                              'dot each with the class text prototypes, score = how DISSIMILAR (negative '
+                              'cosine similarity) the two resulting per-class logit profiles are. '
+                              '"fg_cls_consistency": GT-foreground patch-pooled logit vs the path-decomposed '
+                              'CLS token\'s own logit (same weight w) -- score = +cosine similarity '
+                              '(higher = CLS agrees more with what the actual foreground content says).')
+    parser.add_argument('--cls-align-metric', default='js', choices=['js', 'kl', 'cosine', 'tv', 'hellinger'],
+                         help='Only used when --alignment-mode unsup_cls. "js" (default): negative '
+                              'Jensen-Shannon divergence between the softmax(logit*logit_scale) '
+                              'distributions. "kl": negative KL(baseline || candidate). "cosine": '
+                              'cosine similarity of the raw (pre-softmax) logit vectors. "tv": negative '
+                              'total-variation distance (no log term, bounded [0,1]). "hellinger": '
+                              'negative Hellinger distance (sqrt-compressed, bounded [0,1]).')
+    parser.add_argument('--cls-logit-scale', type=float, default=None,
+                         help='Only used when --cls-align-metric is js/kl. Temperature for the '
+                              'softmax(logit*scale) used to build both distributions. Default: use '
+                              'the model\'s own learned logit_scale (~100, CLIP\'s standard zero-shot '
+                              'temperature) -- but that makes the distribution near one-hot, so even '
+                              'tiny path-weight changes cause large JS/KL swings and the search can '
+                              'freeze at baseline. Pass a smaller value (e.g. 5-10) to soften it.')
     args = parser.parse_args()
     n_steps = int(round(1.0 / args.grid_step))
     candidates = [round(args.min_weight + i * (1.0 - args.min_weight) / n_steps, 4) for i in range(n_steps + 1)]
@@ -327,4 +521,4 @@ if __name__ == '__main__':
     pseudo_paths = args.pseudo_paths.split(',')
     run_greedy_unsup(args.model, args.dataset_size, args.n_images, args.out_dir, candidates, args.n_rounds,
                       args.order, args.seed, args.out_suffix, anneal_stages, pseudo_paths, args.align_weight,
-                      args.svd_debias_s)
+                      args.svd_debias_s, args.alignment_mode, args.cls_align_metric, args.cls_logit_scale)
