@@ -40,8 +40,10 @@ def run_residual(model_key, dataset_key, n_images, shared_weights, out_dir,
     print(f'\n{"="*65}\n  {model_key} | {dataset_key} | Phase 3 residual AR '
           f'(shared core fixed on {len(shared_weights)} paths)\n{"="*65}')
 
-    if dataset_key == 'imagenet_s':
-        path_keys, gpu_paths, base_sum, evaluate = setup_imagenet_s(model_key, n_images)
+    if dataset_key.startswith('imagenet_s'):
+        suffix = dataset_key[len('imagenet_s'):]
+        dataset_size = int(suffix) if suffix else 300
+        path_keys, gpu_paths, base_sum, evaluate = setup_imagenet_s(model_key, n_images, dataset_size=dataset_size)
     else:
         path_keys, gpu_paths, base_sum, evaluate = setup_realdata(model_key, dataset_key, n_images)
     deltas = {k: gpu_paths[k].float() for k in path_keys}
@@ -132,14 +134,17 @@ def run_residual(model_key, dataset_key, n_images, shared_weights, out_dir,
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('--model', required=True, choices=list(MODELS.keys()) + ['eva_b'])
-    p.add_argument('--dataset', required=True, choices=list(REALDATA_DATASETS.keys()) + ['imagenet_s'])
+    p.add_argument('--dataset', required=True,
+                    choices=list(REALDATA_DATASETS.keys()) + ['imagenet_s', 'imagenet_s50', 'imagenet_s300', 'imagenet_s919'])
     p.add_argument('--n-images', type=int, default=150)
     p.add_argument('--out-dir', default='path_analysis_results')
     p.add_argument('--n-rounds', type=int, default=3)
     p.add_argument('--shared-weights-path', default='path_analysis_results/path_shared_core_phase2.json')
     p.add_argument('--out-suffix', default='')
+    p.add_argument('--min-weight', type=float, default=0.0, help='floor of the candidate grid, e.g. 0.3')
     args = p.parse_args()
     with open(args.shared_weights_path) as f:
         shared_weights = json.load(f)['final_weights']
+    candidates = [round(args.min_weight + i * (1.0 - args.min_weight) / 10, 4) for i in range(11)]
     run_residual(args.model, args.dataset, args.n_images, shared_weights, args.out_dir,
-                 n_rounds=args.n_rounds, out_suffix=args.out_suffix)
+                 candidates=candidates, n_rounds=args.n_rounds, out_suffix=args.out_suffix)

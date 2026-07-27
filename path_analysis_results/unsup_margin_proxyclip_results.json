@@ -1,0 +1,22 @@
+{
+  "vitb16_voc21": {
+    "uniform": 35.17511898490028,
+    "text_entropy_im": 35.75633294835813,
+    "unsup_margin": 37.308841236708346
+  },
+  "vitb16_cityscapes": {
+    "uniform": 16.9927808027775,
+    "text_entropy_im": 17.595332839778937,
+    "unsup_margin": 15.19514925946051
+  },
+  "vitb16_openclip_voc21": {
+    "uniform": 27.94412100041626,
+    "text_entropy_im": 32.537288891778815,
+    "unsup_margin": 11.437898665307518
+  },
+  "vitb16_openclip_cityscapes": {
+    "uniform": 23.072207156016738,
+    "text_entropy_im": 24.134957597376243,
+    "unsup_margin": 10.32349727408738
+  }
+}

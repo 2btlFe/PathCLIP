@@ -1,0 +1,170 @@
+{
+  "model": "vitb16",
+  "n_images": 150,
+  "n_rounds": 5,
+  "n_clusters": 5,
+  "attn_layers": [
+    3,
+    4
+  ],
+  "baseline": {
+    "loc": -0.0547000877559185,
+    "im": 0.0443610668182373,
+    "ret": 0.9999999888737996
+  },
+  "path_keys": [
+    "conv",
+    "Layer_0_attn",
+    "Layer_0_ffn",
+    "Layer_1_attn",
+    "Layer_1_ffn",
+    "Layer_2_attn",
+    "Layer_2_ffn",
+    "Layer_3_attn",
+    "Layer_3_ffn",
+    "Layer_4_attn",
+    "Layer_4_ffn",
+    "Layer_5_attn",
+    "Layer_5_ffn",
+    "Layer_6_attn",
+    "Layer_6_ffn",
+    "Layer_7_attn",
+    "Layer_7_ffn",
+    "Layer_8_attn",
+    "Layer_8_ffn",
+    "Layer_9_attn",
+    "Layer_9_ffn",
+    "Layer_10_attn",
+    "Layer_10_ffn"
+  ],
+  "objectives": {
+    "mask_IM": {
+      "final": {
+        "loc": -0.06304893642663956,
+        "im": 0.0465915044148763,
+        "ret": 0.9981450827916464
+      },
+      "weights": {
+        "conv": 1.0,
+        "Layer_0_attn": 0.4,
+        "Layer_0_ffn": 0.8,
+        "Layer_1_attn": 0.5,
+        "Layer_1_ffn": 0.6,
+        "Layer_2_attn": 1.0,
+        "Layer_2_ffn": 1.0,
+        "Layer_3_attn": 0.9,
+        "Layer_3_ffn": 0.9,
+        "Layer_4_attn": 0.9,
+        "Layer_4_ffn": 0.9,
+        "Layer_5_attn": 0.6,
+        "Layer_5_ffn": 1.0,
+        "Layer_6_attn": 1.0,
+        "Layer_6_ffn": 0.8,
+        "Layer_7_attn": 1.0,
+        "Layer_7_ffn": 0.8,
+        "Layer_8_attn": 0.8,
+        "Layer_8_ffn": 0.6,
+        "Layer_9_attn": 0.7,
+        "Layer_9_ffn": 0.6,
+        "Layer_10_attn": 0.5,
+        "Layer_10_ffn": 0.8
+      }
+    },
+    "retention": {
+      "final": {
+        "loc": -0.0547000877559185,
+        "im": 0.0443610668182373,
+        "ret": 0.9999999888737996
+      },
+      "weights": {
+        "conv": 1.0,
+        "Layer_0_attn": 1.0,
+        "Layer_0_ffn": 1.0,
+        "Layer_1_attn": 1.0,
+        "Layer_1_ffn": 1.0,
+        "Layer_2_attn": 1.0,
+        "Layer_2_ffn": 1.0,
+        "Layer_3_attn": 1.0,
+        "Layer_3_ffn": 1.0,
+        "Layer_4_attn": 1.0,
+        "Layer_4_ffn": 1.0,
+        "Layer_5_attn": 1.0,
+        "Layer_5_ffn": 1.0,
+        "Layer_6_attn": 1.0,
+        "Layer_6_ffn": 1.0,
+        "Layer_7_attn": 1.0,
+        "Layer_7_ffn": 1.0,
+        "Layer_8_attn": 1.0,
+        "Layer_8_ffn": 1.0,
+        "Layer_9_attn": 1.0,
+        "Layer_9_ffn": 1.0,
+        "Layer_10_attn": 1.0,
+        "Layer_10_ffn": 1.0
+      }
+    },
+    "IM+ret": {
+      "final": {
+        "loc": -0.0622146837413311,
+        "im": 0.04658469200134277,
+        "ret": 0.9983736709753672
+      },
+      "weights": {
+        "conv": 1.0,
+        "Layer_0_attn": 0.5,
+        "Layer_0_ffn": 0.8,
+        "Layer_1_attn": 0.5,
+        "Layer_1_ffn": 0.6,
+        "Layer_2_attn": 1.0,
+        "Layer_2_ffn": 1.0,
+        "Layer_3_attn": 0.9,
+        "Layer_3_ffn": 0.9,
+        "Layer_4_attn": 0.9,
+        "Layer_4_ffn": 0.9,
+        "Layer_5_attn": 0.6,
+        "Layer_5_ffn": 1.0,
+        "Layer_6_attn": 1.0,
+        "Layer_6_ffn": 0.8,
+        "Layer_7_attn": 1.0,
+        "Layer_7_ffn": 0.8,
+        "Layer_8_attn": 0.8,
+        "Layer_8_ffn": 0.7,
+        "Layer_9_attn": 0.7,
+        "Layer_9_ffn": 0.6,
+        "Layer_10_attn": 0.5,
+        "Layer_10_ffn": 0.8
+      }
+    },
+    "IM+ret+loc": {
+      "final": {
+        "loc": -0.05464548617601395,
+        "im": 0.04544877052307129,
+        "ret": 0.9987961371739705
+      },
+      "weights": {
+        "conv": 1.0,
+        "Layer_0_attn": 0.3,
+        "Layer_0_ffn": 0.9,
+        "Layer_1_attn": 0.7,
+        "Layer_1_ffn": 0.7,
+        "Layer_2_attn": 1.0,
+        "Layer_2_ffn": 1.0,
+        "Layer_3_attn": 0.9,
+        "Layer_3_ffn": 1.0,
+        "Layer_4_attn": 1.0,
+        "Layer_4_ffn": 0.9,
+        "Layer_5_attn": 0.8,
+        "Layer_5_ffn": 1.0,
+        "Layer_6_attn": 1.0,
+        "Layer_6_ffn": 1.0,
+        "Layer_7_attn": 1.0,
+        "Layer_7_ffn": 1.0,
+        "Layer_8_attn": 1.0,
+        "Layer_8_ffn": 1.0,
+        "Layer_9_attn": 1.0,
+        "Layer_9_ffn": 1.0,
+        "Layer_10_attn": 0.7,
+        "Layer_10_ffn": 1.0
+      }
+    }
+  }
+}
