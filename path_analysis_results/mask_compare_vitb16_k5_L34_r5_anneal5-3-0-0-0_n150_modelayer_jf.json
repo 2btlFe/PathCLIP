@@ -1,0 +1,117 @@
+{
+  "model": "vitb16",
+  "n_images": 150,
+  "n_rounds": 5,
+  "n_clusters": 5,
+  "attn_layers": [
+    3,
+    4
+  ],
+  "search_mode": "layer",
+  "joint_filter": true,
+  "baseline": {
+    "loc": -0.0547000877559185,
+    "im": 0.0443610668182373,
+    "conf": -5.556408154169718,
+    "hyb": 0.07258724848429363,
+    "clust": 0.019439735412597657,
+    "ret": 0.0
+  },
+  "path_keys": [
+    "conv",
+    "Layer_0_attn",
+    "Layer_0_ffn",
+    "Layer_1_attn",
+    "Layer_1_ffn",
+    "Layer_2_attn",
+    "Layer_2_ffn",
+    "Layer_3_attn",
+    "Layer_3_ffn",
+    "Layer_4_attn",
+    "Layer_4_ffn",
+    "Layer_5_attn",
+    "Layer_5_ffn",
+    "Layer_6_attn",
+    "Layer_6_ffn",
+    "Layer_7_attn",
+    "Layer_7_ffn",
+    "Layer_8_attn",
+    "Layer_8_ffn",
+    "Layer_9_attn",
+    "Layer_9_ffn",
+    "Layer_10_attn",
+    "Layer_10_ffn"
+  ],
+  "objectives": {
+    "cluster_IM": {
+      "final": {
+        "loc": -0.050459250807762146,
+        "im": 0.04417303403218587,
+        "conf": -5.545478340784709,
+        "hyb": 0.07656654357910156,
+        "clust": 0.022590204874674478,
+        "ret": -0.0037216998465980093
+      },
+      "weights": {
+        "conv": 1.0,
+        "Layer_0_attn": 0.8,
+        "Layer_0_ffn": 1.0,
+        "Layer_1_attn": 0.8,
+        "Layer_1_ffn": 0.9,
+        "Layer_2_attn": 1.0,
+        "Layer_2_ffn": 0.9,
+        "Layer_3_attn": 0.9,
+        "Layer_3_ffn": 0.9,
+        "Layer_4_attn": 0.8,
+        "Layer_4_ffn": 0.8,
+        "Layer_5_attn": 0.5,
+        "Layer_5_ffn": 0.7,
+        "Layer_6_attn": 1.0,
+        "Layer_6_ffn": 0.8,
+        "Layer_7_attn": 0.7,
+        "Layer_7_ffn": 0.7,
+        "Layer_8_attn": 1.0,
+        "Layer_8_ffn": 0.8,
+        "Layer_9_attn": 0.7,
+        "Layer_9_ffn": 0.7,
+        "Layer_10_attn": 0.3,
+        "Layer_10_ffn": 0.5
+      }
+    },
+    "clust+loc": {
+      "final": {
+        "loc": -0.05140237137675285,
+        "im": 0.04396573702494303,
+        "conf": -5.544569238026937,
+        "hyb": 0.07592713038126628,
+        "clust": 0.02256864865620931,
+        "ret": -0.0038612116035073997
+      },
+      "weights": {
+        "conv": 1.0,
+        "Layer_0_attn": 0.8,
+        "Layer_0_ffn": 0.9,
+        "Layer_1_attn": 0.8,
+        "Layer_1_ffn": 1.0,
+        "Layer_2_attn": 1.0,
+        "Layer_2_ffn": 1.0,
+        "Layer_3_attn": 1.0,
+        "Layer_3_ffn": 1.0,
+        "Layer_4_attn": 0.9,
+        "Layer_4_ffn": 0.9,
+        "Layer_5_attn": 0.5,
+        "Layer_5_ffn": 0.7,
+        "Layer_6_attn": 1.0,
+        "Layer_6_ffn": 0.8,
+        "Layer_7_attn": 0.8,
+        "Layer_7_ffn": 0.7,
+        "Layer_8_attn": 1.0,
+        "Layer_8_ffn": 0.8,
+        "Layer_9_attn": 0.8,
+        "Layer_9_ffn": 0.7,
+        "Layer_10_attn": 0.3,
+        "Layer_10_ffn": 0.5
+      }
+    }
+  }
+}
