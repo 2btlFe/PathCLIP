@@ -1,8 +1,0 @@
-cfg_voc21
-aAcc: 85.34
-mIoU: 54.75
-mAcc: 75.55
-Model: ViT-B/16
-CLIP: openai
-VFM: dino
-Dataset: PascalVOCDataset

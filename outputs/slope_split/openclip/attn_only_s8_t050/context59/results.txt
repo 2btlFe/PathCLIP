@@ -1,8 +1,0 @@
-cfg_context59_openclip_b16
-aAcc: 52.93
-mIoU: 29.87
-mAcc: 54.01
-Model: ViT-B-16
-CLIP: laion2b_s34b_b88k
-VFM: dino
-Dataset: PascalContext59Dataset

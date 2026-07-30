@@ -1,8 +1,0 @@
-cfg_voc20_openclip_b16
-aAcc: 83.35
-mIoU: 70.66
-mAcc: 84.88
-Model: ViT-B-16
-CLIP: laion2b_s34b_b88k
-VFM: dino
-Dataset: PascalVOC20Dataset

@@ -1,8 +1,0 @@
-cfg_voc21_metaclip_b16
-aAcc: 81.98
-mIoU: 44.68
-mAcc: 55.97
-Model: ViT-B-16-quickgelu
-CLIP: metaclip_fullcc
-VFM: dino
-Dataset: PascalVOCDataset

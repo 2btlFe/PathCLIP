@@ -1,8 +1,0 @@
-cfg_context59_metaclip_b16
-aAcc: 64.45
-mIoU: 40.43
-mAcc: 62.74
-Model: ViT-B-16-quickgelu
-CLIP: metaclip_fullcc
-VFM: dino
-Dataset: PascalContext59Dataset

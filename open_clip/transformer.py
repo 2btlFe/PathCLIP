@@ -565,7 +565,7 @@ class VisionTransformer(nn.Module):
 
         x = x.permute(1, 0, 2)  # NLD -> LND
 
-        # path별 수집
+        # Collect per-path activations
         paths = {}
         paths['conv'] = x.clone()
 

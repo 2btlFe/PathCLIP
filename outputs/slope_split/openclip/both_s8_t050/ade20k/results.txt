@@ -1,8 +1,0 @@
-cfg_ade20k_openclip_b16
-aAcc: 46.9
-mIoU: 17.97
-mAcc: 42.51
-Model: ViT-B-16
-CLIP: laion2b_s34b_b88k
-VFM: dino
-Dataset: ADE20KDataset

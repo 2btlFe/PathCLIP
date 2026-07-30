@@ -1,8 +1,0 @@
-cfg_coco_stuff164k_metaclip_b16
-aAcc: 44.01
-mIoU: 28.11
-mAcc: 46.57
-Model: ViT-B-16-quickgelu
-CLIP: metaclip_fullcc
-VFM: dino
-Dataset: COCOStuffDataset

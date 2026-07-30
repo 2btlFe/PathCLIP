@@ -1,8 +1,0 @@
-cfg_coco_stuff164k
-aAcc: 32.8
-mIoU: 19.67
-mAcc: 39.35
-Model: ViT-B/16
-CLIP: openai
-VFM: dino
-Dataset: COCOStuffDataset

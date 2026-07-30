@@ -1,8 +1,0 @@
-cfg_city_scapes_metaclip_b16
-aAcc: 64.87
-mIoU: 28.98
-mAcc: 48.54
-Model: ViT-B-16-quickgelu
-CLIP: metaclip_fullcc
-VFM: dino
-Dataset: CityscapesDataset

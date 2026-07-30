@@ -1,8 +1,0 @@
-cfg_coco_object_metaclip_b16
-aAcc: 77.63
-mIoU: 38.41
-mAcc: 54.01
-Model: ViT-B-16-quickgelu
-CLIP: metaclip_fullcc
-VFM: dino
-Dataset: COCOObjectDataset

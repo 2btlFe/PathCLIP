@@ -1,8 +1,0 @@
-cfg_city_scapes_openclip_b16
-aAcc: 68.55
-mIoU: 30.82
-mAcc: 54.73
-Model: ViT-B-16
-CLIP: laion2b_s34b_b88k
-VFM: dino
-Dataset: CityscapesDataset

@@ -1,8 +1,0 @@
-cfg_coco_object
-aAcc: 76.39
-mIoU: 38.94
-mAcc: 59.27
-Model: ViT-B/16
-CLIP: openai
-VFM: dino
-Dataset: COCOObjectDataset
