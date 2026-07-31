@@ -124,7 +124,7 @@ This project is licensed under <a rel="license" href="https://github.com/mc-lan/
 ## Acknowledgement
 This study is supported under the RIE2020 Industry Align- ment Fund – Industry Collaboration Projects (IAF-ICP) Funding Initiative, as well as cash and in-kind contribution from the industry partner(s).
 
-This implementation is based on [OpenCLIP](https://github.com/mlfoundations/open_clip) and [SCLIP](https://github.com/wangf3014/SCLIP). Thanks for the awesome work.
+This implementation is based on [SCLIP](https://github.com/wangf3014/SCLIP). Thanks for the awesome work.
 
 ## Contact
 If you have any questions, please feel free to reach out at `lanm0002@e.ntu.edu.sg`.
