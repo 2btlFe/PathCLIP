@@ -72,9 +72,9 @@ import open_clip
 from path_weight_search import MODELS, TEMPLATES, BATCH, DEVICE, CLIP_MEAN, CLIP_STD, vis_keys, VisCapture
 
 IMAGENET_S_ROOTS = {
-    50: '/workspace/hdd0/byeongcheol/ImageNetS50',
-    300: '/workspace/hdd0/byeongcheol/ImageNetS300',
-    919: '/workspace/hdd0/byeongcheol/ImageNetS919',
+    50: '',
+    300: '',
+    919: '',
 }
 
 

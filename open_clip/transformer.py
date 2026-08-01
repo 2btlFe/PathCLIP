@@ -397,7 +397,7 @@ class VisionTransformer(nn.Module):
         self.active_paths = None  # if set, only these path keys contribute to s
         self.weight_policy = None    # PathWeightPolicy instance or None
         self.text_features_for_policy = None  # (Q, D) for text-conditioned policies
-        self.path_ln_normalize = False  # if True, normalize each path delta with last block's LN before weighted sum, then re-normalize
+        self.path_ln_normalize = False
 
         self.conv1 = nn.Conv2d(in_channels=3, out_channels=width, kernel_size=patch_size, stride=patch_size, bias=False)
 
@@ -540,7 +540,6 @@ class VisionTransformer(nn.Module):
         return pooled, tokens
 
     def forward(self, x: torch.Tensor, ex_feats: Optional[torch.Tensor] = None, beta=1.2, gamma=3.0, clip_type='ProxyCLIP'):
-        # Honor instance-level attn_type set by ProxyCLIPSegmentation
         _attn_map = {'proxyclip': 'ProxyCLIP', 'clearclip': 'ClearCLIP',
                      'sclip': 'SCLIP', 'maskedclip': 'MaskCLIP', 'plain': 'vanilla'}
         clip_type = _attn_map.get(getattr(self, 'attn_type', '').lower(), clip_type)
@@ -569,23 +568,19 @@ class VisionTransformer(nn.Module):
         paths = {}
         paths['conv'] = x.clone()
 
-        # Determine if CLS attention extraction is needed for cls_attn_routing policy
         cls_attn_map = None
         cls_attn_tgt = None
         if self.weight_policy is not None and getattr(self.weight_policy, 'policy', '') == 'cls_attn_routing':
-            # Oracle mode: use pre-set binary GT mask instead of CLS attention
             if getattr(self, 'oracle_mask', None) is not None:
-                cls_attn_map = self.oracle_mask  # (B, N_patches), binary 0/1
+                cls_attn_map = self.oracle_mask
             else:
                 cls_attn_tgt = self.weight_policy.kwargs.get('car_attn_layer', 6)
 
         for idx, blk in enumerate(self.transformer.resblocks[:-1]):
             x_norm = blk.ln_1(x)
             if cls_attn_tgt is not None and idx == cls_attn_tgt:
-                # Capture CLS attention at this layer (used for per-patch routing)
                 attn_out, attn_w = blk.attn(x_norm, x_norm, x_norm, need_weights=True)
                 attn_path = blk.ls_1(attn_out)
-                # attn_w: (B, L, L) averaged over heads; CLS=index 0, patches=1:
                 cls_attn_map = attn_w[:, 0, 1:].detach()  # (B, N_patches)
             else:
                 attn_path = blk.ls_1(blk.attention(q_x=x_norm))
@@ -602,9 +597,6 @@ class VisionTransformer(nn.Module):
         use_split = (vis_attn_ms is not None) or (vis_ffn_ms is not None)
 
         if use_split:
-            # Split-window mode: independent rectangular windows for attn and ffn.
-            # Layers inside [start, end) get weight 1.0; outside get 0.
-            # Falls back to vis_start_layer telescoping for whichever side is unspecified.
             attn_probe = dict(getattr(self, 'vis_attn_probes', []))
             ffn_probe  = dict(getattr(self, 'vis_ffn_probes',  []))
             n_blks = len(self.transformer.resblocks) - 1
@@ -690,18 +682,6 @@ class VisionTransformer(nn.Module):
         return torch.cat((class_pos_embed.unsqueeze(0), patch_pos_embed), dim=1)
 
     def custom_attn(self, attn_layer, x, clip_type='ProxyCLIP', ex_feats=None, beta=1.2, gamma=3.0, token_size=(16, 16)):
-        """Last-layer dense attention, swappable across training-free CLIP variants.
-
-        clip_type:
-          'ProxyCLIP'  - attn mask = self-similarity of an external dense feature map
-                         (ex_feats), value resampled (bilinear) onto ex_feats' grid.
-          'ClearCLIP'  - attn = softmax(q @ q^T * scale)   (query-query self-correlation)
-          'SCLIP'      - attn = softmax((q @ q^T + k @ k^T) * scale)
-          'MaskCLIP'   - attn = identity (each patch only attends to itself)
-        ClearCLIP/SCLIP/MaskCLIP operate purely on this layer's own q/k/v (no ex_feats,
-        no resampling) over the patch tokens (CLS token dropped, matching ProxyCLIP's
-        patch-only output).
-        """
         num_heads = attn_layer.num_heads
         _, bsz, embed_dim = x.size()
         head_dim = embed_dim // num_heads

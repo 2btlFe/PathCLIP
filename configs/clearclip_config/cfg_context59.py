@@ -7,7 +7,7 @@ model = dict(
 
 # dataset settings
 dataset_type = 'PascalContext59Dataset'
-data_root = '/workspace/hdd0/byeongcheol/TF_dataset/VOCdevkit/VOC2010'
+data_root = ''
 
 test_pipeline = [
     dict(type='LoadImageFromFile'),

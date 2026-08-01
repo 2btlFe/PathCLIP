@@ -1,6 +1,6 @@
 # base configurations for ViT-L/14 ProxyCLIP
 model = dict(
-    type='ProxyCLIPSegmentation',
+    type='PathCLIPSegmentation',
     clip_type='openai',
     model_type='ViT-L/14',
     vfm_model='dino',

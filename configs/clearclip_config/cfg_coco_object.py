@@ -8,7 +8,7 @@ model = dict(
 
 # dataset settings
 dataset_type = 'COCOObjectDataset'
-data_root = '/workspace/hdd0/byeongcheol/TF_dataset/coco_object'
+data_root = ''
 
 test_pipeline = [
     dict(type='LoadImageFromFile'),

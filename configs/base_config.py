@@ -1,6 +1,6 @@
 # base configurations
 model = dict(
-    type='ProxyCLIPSegmentation',
+    type='PathCLIPSegmentation',
     clip_type='openai',
     model_type='ViT-B/16',
     vfm_model='dino',   # sam, mae, dino, dinov2

@@ -1,7 +1,7 @@
 import os
 import json
 import argparse
-import proxyclip_segmentor
+import pathclip_segmentor
 import custom_datasets
 from myutils import append_experiment_result
 from open_clip.path_weight_policy import PathWeightPolicy

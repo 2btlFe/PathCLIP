@@ -19,6 +19,7 @@ CUDA_VISIBLE_DEVICES=${GPU} python path_weight_search_unsup.py \
     --anneal-floors "${ANNEAL_FLOORS}" --pair-delta "${PAIR_DELTA}" \
     --out-dir "${OUT_DIR}" | tee "${LOGFILE}"
 WEIGHTS_JSON=$(grep '^Saved ->' "${LOGFILE}" | sed 's/^Saved -> //')
+WEIGHTS_STR=$(python -c "import json; d=json.load(open('${WEIGHTS_JSON}')); w=d['weights'] if 'weights' in d else next(iter(d['objectives'].values()))['weights']; print(json.dumps(w))")
 rm -f "${LOGFILE}"
 
 
@@ -26,11 +27,11 @@ rm -f "${LOGFILE}"
 mkdir -p work_logs
 for dataset in voc21
 do
-  configs=configs/cfg_${dataset}.py
+  cfg=configs/cfg_${dataset}.py
   wd="work_logs/weight_search_unsup/${MODEL}/${dataset}"
   mkdir -p "${wd}"
 
-  CUDA_VISIBLE_DEVICES=${GPU} python3 eval.py --config "${cfg}" --work-dir "${wd}" \
+  CUDA_VISIBLE_DEVICES=${GPU} python eval.py --config "${cfg}" --work-dir "${wd}" \
       --weight-policy custom --visual-custom-weights "${WEIGHTS_STR}"
 done
 

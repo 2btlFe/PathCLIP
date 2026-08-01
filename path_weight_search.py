@@ -68,9 +68,9 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 # ── Dataset registry ──────────────────────────────────────────────────────────
 DATASETS = {
     'voc21': dict(
-        img_dir='/workspace/hdd0/byeongcheol/TF_dataset/VOC2012/JPEGImages',
-        mask_dir='/workspace/hdd0/byeongcheol/TF_dataset/VOC2012/SegmentationClass',
-        val_list='/workspace/hdd0/byeongcheol/TF_dataset/VOC2012/ImageSets/Segmentation/val.txt',
+        img_dir='',
+        mask_dir='',
+        val_list='',
         img_ext='.jpg', mask_ext='.png',
         classes_file=os.path.join(_HERE, 'configs/cls_voc21.txt'),
         has_background=True,
@@ -78,8 +78,8 @@ DATASETS = {
         reduce_zero_label=False,
     ),
     'cityscapes': dict(
-        img_dir='/workspace/hdd0/byeongcheol/TF_dataset/cityscapes/leftImg8bit/val',
-        mask_dir='/workspace/hdd0/byeongcheol/TF_dataset/cityscapes/gtFine/val',
+        img_dir='',
+        mask_dir='',
         val_list=None,
         img_ext='_leftImg8bit.png', mask_ext='_gtFine_labelTrainIds.png',
         classes_file=os.path.join(_HERE, 'configs/cls_city_scapes.txt'),
@@ -88,8 +88,8 @@ DATASETS = {
         reduce_zero_label=False,
     ),
     'ade20k': dict(
-        img_dir='/workspace/hdd0/byeongcheol/TF_dataset/ADEChallengeData2016/images/validation',
-        mask_dir='/workspace/hdd0/byeongcheol/TF_dataset/ADEChallengeData2016/annotations/validation',
+        img_dir='',
+        mask_dir='',
         val_list=None,
         img_ext='.jpg', mask_ext='.png',
         classes_file=os.path.join(_HERE, 'configs/cls_ade20k.txt'),
@@ -98,9 +98,9 @@ DATASETS = {
         reduce_zero_label=True,
     ),
     'context59': dict(
-        img_dir='/workspace/hdd0/byeongcheol/TF_dataset/VOCdevkit/VOC2010/JPEGImages',
-        mask_dir='/workspace/hdd0/byeongcheol/TF_dataset/VOCdevkit/VOC2010/SegmentationClassContext',
-        val_list='/workspace/hdd0/byeongcheol/TF_dataset/VOCdevkit/VOC2010/ImageSets/SegmentationContext/val.txt',
+        img_dir='',
+        mask_dir='',
+        val_list='',
         img_ext='.jpg', mask_ext='.png',
         classes_file=os.path.join(_HERE, 'configs/cls_context59.txt'),
         has_background=False,
@@ -108,9 +108,9 @@ DATASETS = {
         reduce_zero_label=True,
     ),
     'context60': dict(
-        img_dir='/workspace/hdd0/byeongcheol/TF_dataset/VOCdevkit/VOC2010/JPEGImages',
-        mask_dir='/workspace/hdd0/byeongcheol/TF_dataset/VOCdevkit/VOC2010/SegmentationClassContext',
-        val_list='/workspace/hdd0/byeongcheol/TF_dataset/VOCdevkit/VOC2010/ImageSets/SegmentationContext/val.txt',
+        img_dir='',
+        mask_dir='',
+        val_list='',
         img_ext='.jpg', mask_ext='.png',
         classes_file=os.path.join(_HERE, 'configs/cls_context60.txt'),
         has_background=True,

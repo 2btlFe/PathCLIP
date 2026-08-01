@@ -26,7 +26,7 @@ from myutils import UnNormalize
 import ipdb
 
 @MODELS.register_module()
-class ProxyCLIPSegmentation(BaseSegmentor):
+class PathCLIPSegmentation(BaseSegmentor):
     def __init__(self, clip_type, model_type, vfm_model, name_path, checkpoint=None, device=torch.device('cuda'),
                  prob_thd=0.0, logit_scale=40, beta=1.2, gamma=3.0, slide_stride=112, slide_crop=336,
                  active_paths=None, attn_type='proxyclip', area_thd=None):

@@ -7,7 +7,7 @@ model = dict(
 
 # dataset settings
 dataset_type = 'ADE20KDataset'
-data_root = '/workspace/hdd0/byeongcheol/TF_dataset/ADEChallengeData2016'
+data_root = ''
 
 test_pipeline = [
     dict(type='LoadImageFromFile'),
