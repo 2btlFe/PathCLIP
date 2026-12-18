@@ -138,7 +138,12 @@
 
   footer { margin-top: 44px; padding: 30px 0 40px; background: var(--white); border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-3); }
   footer p { margin: 0 0 8px; } footer h5 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
-  .legal { margin-top: 22px !important; font-size: 11px; color: #9aa0ab; line-height: 1.5; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 16px; }
+  .steps div { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
+  .steps b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
+  .steps code { font-size: 12.5px; background: var(--vis-wash); padding: 0 4px; border-radius: 2px; }
+  @media (max-width: 760px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+  pre + pre { margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -189,6 +194,7 @@
     <a href="#problem">Problem Definition</a>
     <a href="#method">Method</a>
     <a href="#results">Results</a>
+    <a href="#code">Code</a>
     <a href="#bibtex">BibTeX</a>
   </div>
 </nav>
@@ -349,11 +355,38 @@
   </div>
 </section>
 
+<!-- ===================== Code ===================== -->
+<section class="section chapter" id="code">
+  <div class="container content">
+    <p class="chapter-no">4</p>
+    <h2 class="title">Code</h2>
+    <p>The code is on <a href="https://github.com/2btlFe/PathCLIP">GitHub</a>. Path weights searched on ImageNet-S300 for CLIP ViT-B/16 are included in
+      <code>path_analysis_results/</code>, so you can evaluate PathCLIP without running the search. See the README for dataset preparation.</p>
+    <div class="steps">
+      <div><b>1 · Install</b><code>torch 1.13.1</code>, <code>mmcv 2.0.1</code>, <code>mmsegmentation 1.1.1</code></div>
+      <div><b>2 · Search (optional)</b>Visual and text path weights on 150 unlabeled images, one GPU</div>
+      <div><b>3 · Evaluate</b>Pass the weights to <code>eval.py</code> with any <code>configs/cfg_*.py</code></div>
+    </div>
+<pre><button class="copy" type="button" data-copy="code1">Copy</button><code id="code1">git clone https://github.com/2btlFe/PathCLIP.git &amp;&amp; cd PathCLIP
+pip install -r requirements.txt
+
+# (optional) search the path weights yourself
+bash run_weight_search_unsup_visual.sh
+bash run_weight_search_unsup_text.sh</code></pre>
+<pre><button class="copy" type="button" data-copy="code2">Copy</button><code id="code2"># evaluate with the included ViT-B/16 path weights (Visual + Text)
+VIS=$(python -c "import json;print(json.dumps(json.load(open('path_analysis_results/path_weight_search_unsup_vitb16_k5_L34_r5_anneal5-3-0-0-0_n150.json'))['weights']))")
+TXT=$(python -c "import json;print(json.dumps(json.load(open('path_analysis_results/path_weight_search_unsup_text_vitb16_k5_r5_anneal7-5-0-0-0_n150.json'))['weights']))")
+
+python eval.py --config configs/cfg_voc21.py --work-dir work_logs/voc21 \
+    --weight-policy custom --visual-custom-weights "$VIS" --text-custom-weights "$TXT"</code></pre>
+  </div>
+</section>
+
 <!-- ===================== BibTeX ===================== -->
 <section class="section chapter" id="bibtex">
   <div class="container content">
     <h2 class="title">BibTeX</h2>
-<pre><button class="copy" type="button" id="copyBib">Copy</button><code id="bib">@inproceedings{lee2027pathclip,
+<pre><button class="copy" type="button" data-copy="bib">Copy</button><code id="bib">@inproceedings{lee2027pathclip,
   title     = {PathCLIP: Decomposing and Aggregating Computational Paths for Training-Free Open-Vocabulary Semantic Segmentation},
   author    = {Lee, ByeongCheol and Hyun, Sangeek and Seo, Kangmin and Heo, Jae-Pil},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
@@ -370,12 +403,10 @@
       the Technology Innovation Program (RS-2024-00468747) funded by the Ministry of Trade Industry &amp; Energy (MOTIE, Korea).</p>
     <p>Page layout follows the <a href="https://2btlfe.github.io/Sweet-Dream/">Sweet Dream</a> project page and the
       <a href="https://nerfies.github.io/">Nerfies</a> template.</p>
-    <p class="legal">CONFIDENTIAL AND PROPRIETARY © <span id="year"></span> Nota Inc.<br>Unauthorized use, copying, or disclosure is prohibited.</p>
   </div>
 </footer>
 
 <script>
-  document.getElementById('year').textContent = new Date().getFullYear();
 
   // Video slot: show the overview figure until static/videos/pathclip.mp4 exists.
   const vid = document.getElementById('teaserVideo');
@@ -438,10 +469,10 @@
       '</tbody></table></div>';
   }).join('');
 
-  document.getElementById('copyBib').addEventListener('click', e => {
-    navigator.clipboard.writeText(document.getElementById('bib').textContent);
-    e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 1500);
-  });
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);
+    b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500);
+  }));
 
   // Highlight the current section in the sticky nav.
   const links = [...document.querySelectorAll('.chapters a')];
