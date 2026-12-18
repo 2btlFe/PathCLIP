@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathCLIP: Decomposing and Aggregating Computational Paths for Training-Free Open-Vocabulary Semantic Segmentation</title>
+<meta name="description" content="PathCLIP decomposes CLIP's visual and text encoders into attention and FFN computational paths and reweights them without any training for open-vocabulary semantic segmentation. AAAI 2027.">
+<meta property="og:title" content="PathCLIP (AAAI 2027)">
+<meta property="og:description" content="Training-free path ensemble of CLIP attention and FFN paths for open-vocabulary semantic segmentation.">
+<meta property="og:image" content="static/images/overview.png">
+<link rel="icon" type="image/svg+xml" href="static/images/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+<!-- Layout after the Sweet Dream project page (2btlfe.github.io/Sweet-Dream), itself after the Nerfies template.
+     Palette: visual path blue and text path yellow, as in the paper figures. -->
+<style>
+  :root { --paper: #f7f8fa; --white: #ffffff; --ink: #1f2430; --ink-2: #3d4352; --ink-3: #626a7a; --rule: #d9dde5;
+          --vis: #4a77c9; --vis-wash: #eaf0fb; --txt: #e8a90c; --txt-wash: #fff6dc; --accent: #2f5fb3; --radius: 4px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink-2); font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+         -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+  .hero { padding: 56px 0 36px; text-align: center; background: var(--white); border-bottom: 1px solid var(--rule); }
+  .venue { display: inline-block; margin: 0 0 16px; padding: 3px 12px; border-radius: 2px; background: var(--vis-wash);
+           color: var(--accent); font-size: 14px; font-weight: 650; letter-spacing: .04em; }
+  .publication-title { color: var(--ink); font-size: clamp(30px, 5vw, 46px); font-weight: 700; line-height: 1.1; margin: 0; letter-spacing: -.04em; }
+  .publication-title .name { background: linear-gradient(90deg, var(--vis), var(--txt)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .subtitle { display: block; margin-top: 10px; font-size: clamp(18px, 2.6vw, 24px); font-weight: 600; letter-spacing: -.02em; color: var(--ink-2); }
+  .authors { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 2px; margin: 24px 0 4px; font-size: 18px; color: var(--ink); }
+  .authors span { white-space: nowrap; margin: 0 8px; }
+  .affil { margin: 0; color: var(--ink-3); font-size: 15px; }
+  .affil small { display: block; font-size: 13px; }
+  .link-blocks { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+  .button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px; border-radius: 999px;
+            background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
+  .button:hover { background: #3a4152; }
+  .button.disabled { background: #c9ced8; color: #fff; pointer-events: none; }
+  .button svg { width: 16px; height: 16px; fill: currentColor; }
+
+  .teaser { background: var(--ink); padding: 32px 0; }
+  .video-wrap { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #111; }
+  .video-wrap video, .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111; }
+  .video-soon { position: absolute; inset: 0; display: none; place-content: end center; padding-bottom: 14px; text-align: center; color: #e6e9f0;
+                background: center / contain no-repeat url(static/images/overview.png), #fff; }
+  .video-soon span { display: inline-block; padding: 8px 16px; border-radius: var(--radius); background: rgb(31 36 48 / 88%); font-weight: 600; }
+  .video-wrap.missing .video-soon { display: grid; }
+  .video-wrap.missing video { display: none; }
+  .demo-note { text-align: center; font-size: 14px; color: #c9cfdb; margin: 12px 0 0; }
+
+  .tldr { text-align: center; font-size: 20px; font-weight: 400; line-height: 1.55; color: var(--ink-2); max-width: 900px; margin: 0 auto;
+          padding: 36px 20px 10px; letter-spacing: -.01em; }
+  .tldr b { color: var(--ink); font-weight: 650; }
+
+  .chapters { position: sticky; top: 0; z-index: 10; background: rgb(247 248 250 / 94%); backdrop-filter: blur(6px);
+              border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); margin-top: 22px; }
+  .chapters .container { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding-top: 10px; padding-bottom: 10px; }
+  .chapters a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: var(--radius); color: var(--ink);
+                font-size: 15px; font-weight: 500; text-decoration: none; }
+  .chapters a:hover { background: var(--vis-wash); }
+  .chapters a.on { background: var(--ink); color: #fff; font-weight: 600; }
+  section[id] { scroll-margin-top: 64px; }
+
+  section.section { padding: 34px 0 10px; }
+  .chapter { border-top: 1px solid var(--rule); margin-top: 26px; }
+  .chapter-no { display: inline-block; font-size: 13px; font-weight: 650; color: var(--ink-3); margin: 0 0 10px; padding: 2px 10px;
+                border: 1px solid var(--rule); border-radius: 2px; background: var(--white); }
+  h2.title { color: var(--ink); font-size: clamp(28px, 4vw, 36px); font-weight: 700; margin: 0 0 16px; line-height: 1.1; letter-spacing: -.04em; }
+  h3.title { color: var(--ink); font-size: 22px; font-weight: 650; margin: 30px 0 10px; letter-spacing: -.02em; }
+  .content p { margin: 0 0 14px; text-align: justify; }
+  .content b { color: var(--ink); font-weight: 650; }
+  .lead { font-size: 18px; color: var(--ink); }
+
+  .figure { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px; margin: 8px 0 18px; }
+  .figure img { width: 100%; height: auto; display: block; }
+  .figure.narrow img { max-width: 620px; margin: 0 auto; }
+  .figure figcaption, .cap { font-size: 14px; color: var(--ink-3); margin-top: 10px; text-align: left; }
+  .figure figcaption b { color: var(--ink); }
+
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 10px 0 18px; }
+  .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; }
+  .card h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 17px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+  .card p { margin: 0; font-size: 15px; text-align: left; }
+  .card .katex-display { margin: 10px 0 0; font-size: 1.02em; }
+  .no { display: inline-grid; place-items: center; min-width: 28px; height: 24px; padding: 0 5px; border-radius: 2px; font-size: 13px; font-weight: 700;
+        background: var(--vis-wash); color: var(--accent); }
+  .card.warn .no { background: #fdecea; color: #a63a32; }
+  .card.text .no { background: var(--txt-wash); color: #8a6200; }
+  @media (max-width: 760px) { .cards, .cards.three { grid-template-columns: minmax(0, 1fr); } }
+
+  .finding { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0 18px; }
+  .finding div { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
+  .finding b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
+  .finding .attn { border-top: 3px solid var(--vis); } .finding .ffn { border-top: 3px solid var(--txt); }
+  @media (max-width: 760px) { .finding { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+  .eq { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 6px 16px; margin: 8px 0 16px; overflow-x: auto; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 10px 0 20px; }
+  .stat { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px; text-align: center; }
+  .stat b { display: block; font-size: 30px; line-height: 1.1; color: var(--ink); letter-spacing: -.03em; }
+  .stat b em { font-style: normal; color: #1f7a45; }
+  .stat span { font-size: 13px; color: var(--ink-3); }
+  @media (max-width: 760px) { .stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+  .table-wrap { overflow-x: auto; background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius); margin: 8px 0 6px; }
+  table.results { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  table.results th, table.results td { padding: 7px 10px; text-align: right; border-bottom: 1px solid #eceef2; white-space: nowrap; }
+  table.results th:first-child, table.results td:first-child { text-align: left; }
+  table.results thead th { color: var(--ink); font-weight: 650; background: var(--vis-wash); border-bottom: 1px solid var(--rule); }
+  table.results tr.base td { background: #f9eded; color: var(--ink); font-weight: 600; }
+  table.results tr.ours td { background: #f2f7ff; }
+  table.results tr.ours td:first-child { font-weight: 650; color: var(--ink); }
+  table.results tr.group-end td { border-bottom: 1px solid var(--rule); }
+  table.results td.best { font-weight: 700; color: var(--ink); }
+  table.results td.second { text-decoration: underline; text-underline-offset: 3px; }
+  table.results td.delta { color: #1f7a45; font-weight: 600; }
+  table.results th.avg, table.results td.avg { border-left: 1px solid var(--rule); }
+
+  .abl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 6px; }
+  .abl table { width: 100%; }
+  @media (max-width: 760px) { .abl { grid-template-columns: minmax(0, 1fr); } }
+
+  pre { background: var(--ink); padding: 18px 20px; border-radius: var(--radius); overflow-x: auto; font-size: 14px; line-height: 1.5; color: #f1f3f7; margin: 0; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .copy { float: right; margin: -6px -8px 0 0; padding: 4px 10px; border: 1px solid #4a5163; border-radius: var(--radius); background: transparent;
+          color: #c9cfdb; font: 600 12px Inter, sans-serif; cursor: pointer; }
+  .copy:hover { background: #2d3342; }
+
+  footer { margin-top: 44px; padding: 30px 0 40px; background: var(--white); border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-3); }
+  footer p { margin: 0 0 8px; } footer h5 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+  .legal { margin-top: 22px !important; font-size: 11px; color: #9aa0ab; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="container">
+    <p class="venue">AAAI 2027</p>
+    <h1 class="publication-title"><span class="name">PathCLIP</span>: Decomposing and Aggregating Computational Paths
+      <span class="subtitle">for Training-Free Open-Vocabulary Semantic Segmentation</span></h1>
+    <p class="authors">
+      <span>ByeongCheol Lee</span><span>Sangeek Hyun</span><span>Kangmin Seo</span><span>Jae-Pil Heo<sup>&#8224;</sup></span>
+    </p>
+    <p class="affil">Sungkyunkwan University, Republic of Korea<small>&#8224; Corresponding author</small></p>
+    <div class="link-blocks">
+      <a class="button disabled" href="#" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5"/></svg>Paper (coming soon)</a>
+      <a class="button disabled" href="#" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zm3 4v2h10V8zm0 4v2h10v-2zm0 4v2h6v-2z"/></svg>arXiv (coming soon)</a>
+      <a class="button" href="https://github.com/2btlFe/PathCLIP">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>Code</a>
+      <a class="button" href="#bibtex">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zm3 6v2h8V9zm0 4v2h8v-2z"/></svg>BibTeX</a>
+    </div>
+  </div>
+</section>
+
+<section class="teaser" id="video">
+  <div class="container">
+    <!-- Put the video at static/videos/pathclip.mp4 (or swap this <video> for a YouTube <iframe>). Until the file exists, the overview figure shows instead. -->
+    <div class="video-wrap" id="videoWrap">
+      <video id="teaserVideo" src="static/videos/pathclip.mp4" poster="static/images/overview.png" controls playsinline preload="metadata"></video>
+      <div class="video-soon"><span>Video coming soon</span></div>
+    </div>
+    <p class="demo-note">PathCLIP in a few minutes: why layer-level aggregation is a constrained path ensemble, what the attention and FFN paths of CLIP do, and how path weights are found without labels.</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="tldr">We show that multi-layer feature aggregation in training-free OVSS is a <b>constrained path ensemble</b> that
+    gives the attention and FFN paths of each layer the same weight. <b>PathCLIP</b> splits CLIP's visual and text encoders into
+    <b>attention and FFN paths</b> and reweights each path with a <b>label-free, locality-aware search</b>, adding up to
+    <b>+2.3 mIoU</b> to existing methods without training any parameter.</h2>
+</section>
+
+<nav class="chapters" aria-label="Sections">
+  <div class="container">
+    <a href="#video">Video</a>
+    <a href="#problem">Problem Definition</a>
+    <a href="#method">Method</a>
+    <a href="#results">Results</a>
+    <a href="#bibtex">BibTeX</a>
+  </div>
+</nav>
+
+<!-- ===================== Problem ===================== -->
+<section class="section chapter" id="problem">
+  <div class="container content">
+    <p class="chapter-no">1</p>
+    <h2 class="title">Problem Definition</h2>
+    <p class="lead">Training-free OVSS methods add intermediate CLIP features from several layers to recover the locality that the final
+      CLIP feature lacks. But each layer feature already merges its attention and FFN outputs, so the two are always weighted the same.</p>
+
+    <figure class="figure">
+      <img src="static/images/teaser.png" alt="Layer-level aggregation (SC-CLIP) versus path-level aggregation (PathCLIP), with per-path locality and text-alignment curves and PCA visualizations" loading="lazy">
+      <figcaption><b>Motivation.</b> (a) Existing methods such as SC-CLIP aggregate whole layers. (b) PathCLIP splits each layer into attention
+        and FFN paths and aggregates them separately. (c) Single-path ablation on MaskCLIP: attention paths keep stronger locality, while late FFN
+        paths align better with text. (d) PCA: intermediate attention paths keep object shape; late FFN paths give masks that match the object class.</figcaption>
+    </figure>
+
+    <h3 class="title">Layer-level aggregation is a constrained path ensemble</h3>
+    <p>Each transformer block adds an attention path and an FFN path to the residual stream. Expanding the residual down to the patch embedding
+      writes any layer feature as a sum of paths:</p>
+    <div class="eq">$$\mathbf{x}_i=\mathbf{p}_{\mathrm{conv}}+\sum_{k=0}^{i}\mathbf{p}^{\mathrm{attn}}_k+\sum_{k=0}^{i}\mathbf{p}^{\mathrm{ffn}}_k$$</div>
+    <p>Substituting this into the usual sum of layers \(\hat{\mathbf{x}}_{L-2}=\mathbf{x}_{L-2}+\sum_{i=l}^{L-2}\mathbf{x}_i\) gives a weighted path
+      ensemble whose weights depend only on layer indices:</p>
+    <div class="eq">$$w_k^{\mathrm{attn}}=w_k^{\mathrm{ffn}}=\begin{cases}L-l, & k &lt; l\\ L-k, & l\le k\le L-2\end{cases}$$</div>
+
+    <div class="cards">
+      <div class="card warn">
+        <h4><span class="no">C1</span>Coupled path weighting</h4>
+        <p>The attention and FFN paths of one layer always share one weight, because a layer feature cannot separate them.</p>
+        $$w_k^{\mathrm{attn}} = w_k^{\mathrm{ffn}},\ \forall k$$
+      </div>
+      <div class="card warn">
+        <h4><span class="no">C2</span>Early path bias</h4>
+        <p>An early path appears in every deeper layer feature, so it is counted again for each selected layer and receives the largest weight.</p>
+        $$w_{\mathrm{conv}} \ge w_0 \ge w_1 \ge \cdots \ge w_{L-2}$$
+      </div>
+    </div>
+
+    <h3 class="title">Do these constraints match what the paths do?</h3>
+    <p>We halve the weight of one path at a time on CLIP ViT-B/16 (MaskCLIP, ImageNet-S300) and measure the drop in four OVSS-related metrics.
+      Attention and FFN paths play different roles, and their importance changes with depth, which contradicts both constraints.</p>
+    <div class="finding">
+      <div class="attn"><b>Locality</b>Intermediate attention paths matter most.</div>
+      <div class="ffn"><b>Text alignment</b>Late FFN paths matter most.</div>
+      <div class="attn"><b>Visual alignment</b>Late attention paths matter most.</div>
+      <div class="ffn"><b>Class separability</b>Suppressing early FFN paths improves it.</div>
+    </div>
+    <figure class="figure">
+      <img src="static/images/path_analysis.png" alt="Half-path weight ablation on CLIP ViT-B/16 for locality, text alignment, visual alignment and class separability" loading="lazy">
+      <figcaption><b>Path analysis with half-path weight ablation.</b> Bars show the performance drop when one path's weight goes from 1.0 to 0.5;
+        larger values mean the path is more important. Ground-truth masks are used only for this analysis.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===================== Method ===================== -->
+<section class="section chapter" id="method">
+  <div class="container content">
+    <p class="chapter-no">2</p>
+    <h2 class="title">Method</h2>
+    <p class="lead">PathCLIP gives every computational path of both frozen CLIP encoders its own weight and finds the weights with an unsupervised
+      objective on a small set of unlabeled proxy images. The weights then transfer to other OVSS methods and CLIP backbones as they are.</p>
+
+    <figure class="figure">
+      <img src="static/images/overview.png" alt="PathCLIP pipeline with visual and text path ensembles, and the locality-aware path weight optimization" loading="lazy">
+      <figcaption><b>Overview.</b> (Left) PathCLIP splits the frozen CLIP visual and text encoders into paths and rebuilds OVSS-oriented features
+        as a weighted sum of paths. (Right) Pseudo regions come from clustering the attention paths of blocks 3 and 4; path weights are chosen to
+        make regions differ from each other and stay consistent inside.</figcaption>
+    </figure>
+
+    <h3 class="title">Path ensemble</h3>
+    <p>With \(P=2L-1\) visual paths \(\mathbf p_j\) and weights \(\mathbf w\) (all ones recovers the original CLIP feature), the dense visual feature is</p>
+    <div class="eq">$$\mathbf F_{\mathrm{ensemble}}(\mathbf w)=\mathcal P\!\left(\mathcal H\!\left(\sum_{j=1}^{P} w_j\mathbf p_j\right)\right)$$</div>
+    <p>where \(\mathcal H\) is the modified final block used by training-free OVSS methods and \(\mathcal P\) is the CLIP projection head.</p>
+
+    <h3 class="title">Locality-aware path weight optimization</h3>
+    <div class="cards three">
+      <div class="card">
+        <h4><span class="no">01</span>Pseudo regions</h4>
+        <p>Sum the attention paths of blocks 3 and 4, pass them through \(\mathcal H\) and \(\mathcal P\), and run per-image \(K\)-means (\(K=5\)).
+          These paths keep the strongest locality, so the clusters follow object regions.</p>
+      </div>
+      <div class="card">
+        <h4><span class="no">02</span>Surrogate objective</h4>
+        <p>A cluster information score rewards class predictions that differ across regions and agree within each region.
+          A locality score penalizes weights that break the patch affinity of the pseudo-region feature.</p>
+      </div>
+      <div class="card">
+        <h4><span class="no">03</span>Layer-wise search</h4>
+        <p>Order layers by half-path ablation, then grid-search each layer's (attention, FFN) pair with step 0.1 and
+          \(|w_k^{\mathrm{attn}}-w_k^{\mathrm{ffn}}|\le\sigma\), keeping the best pair before moving on. Repeat for \(R\) rounds.</p>
+      </div>
+    </div>
+    <div class="eq">$$\mathcal M_{\mathrm{clust}}(\mathbf w)=H\big(\bar{\mathbf q}(\mathbf w)\big)-\frac1K\sum_{c=1}^{K}H\big(\mathbf q_c(\mathbf w)\big),\qquad
+      \mathcal M(\mathbf w)=\Delta\mathcal M_{\mathrm{clust}}(\mathbf w)+\min\!\big(0,\ \Delta\mathcal M_{\mathrm{loc}}(\mathbf w)\big)$$</div>
+    <p class="cap">\(\mathbf q_c\) is the mean class distribution of the patches in region \(c\), \(H\) is Shannon entropy, and
+      \(\Delta\) is the relative change from the uniform weights \(\mathbf w=\mathbf 1\). No segmentation labels are used.</p>
+
+    <h3 class="title">Text path ensemble</h3>
+    <div class="cards">
+      <div class="card text">
+        <h4><span class="no">T</span>Same search, text encoder</h4>
+        <p>The text embedding is also a weighted sum of the embedding path and each block's attention and FFN paths.
+          The same search runs with the visual encoder fixed, using only \(\Delta\mathcal M_{\mathrm{clust}}\), since text has no spatial structure.</p>
+      </div>
+      <div class="card text">
+        <h4><span class="no">γ</span>Lower bound instead of coupling</h4>
+        <p>Text paths are searched one by one with a single lower bound \(w_j\ge\gamma\) (\(\gamma=0.5\)) so that no path is removed entirely.
+          To our knowledge this is the first training-free aggregation of the frozen CLIP text encoder.</p>
+      </div>
+    </div>
+    <figure class="figure narrow">
+      <img src="static/images/path_weights.png" alt="Optimized visual and text path weights per layer" loading="lazy">
+      <figcaption><b>Optimized path weights.</b> (a) Visual weights separate attention and FFN paths, unlike the implicit weights of multi-layer
+        aggregation; attention paths with stronger locality get larger weights. (b) Text weights suppress early FFN paths.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===================== Results ===================== -->
+<section class="section chapter" id="results">
+  <div class="container content">
+    <p class="chapter-no">3</p>
+    <h2 class="title">Results</h2>
+    <p class="lead">Path weights are found once on 150 unlabeled ImageNet-S300 images with MaskCLIP and CLIP ViT-B/16, then plugged into four
+      training-free OVSS methods without further tuning. Visual + Text path ensembles give the best average mIoU for every method.</p>
+
+    <div class="stats">
+      <div class="stat"><b><em>+1.8</em></b><span>ClearCLIP</span></div>
+      <div class="stat"><b><em>+2.3</em></b><span>ProxyCLIP</span></div>
+      <div class="stat"><b><em>+1.1</em></b><span>SCLIP</span></div>
+      <div class="stat"><b><em>+0.9</em></b><span>GLA-CLIP</span></div>
+    </div>
+
+    <h3 class="title">Main results (OpenAI CLIP ViT-B/16, mIoU)</h3>
+    <div class="table-wrap"><table class="results" id="mainTable"></table></div>
+    <p class="cap">Multi-layer is the best layer-level baseline (blocks 6–10). Bold: best, underline: second best within each method.
+      V21, C60, C-Obj, City and ADE include a background class; V20, C59 and C-Stuff do not.</p>
+
+    <h3 class="title">Transfer to other CLIP backbones (ProxyCLIP, mIoU)</h3>
+    <div class="table-wrap"><table class="results" id="backboneTable"></table></div>
+    <p class="cap">MetaCLIP ViT-B/16 reuses the ViT-B/16 weights without a new search. For CLIP ViT-L/14 (24 visual blocks) only the visual
+      weights are searched again; the text weights are reused because the text encoder is the same.</p>
+
+    <h3 class="title">Qualitative results</h3>
+    <figure class="figure">
+      <img src="static/images/qualitative.jpg" alt="Segmentation results of ProxyCLIP, the visual path ensemble, the text path ensemble and both" loading="lazy">
+      <figcaption><b>ProxyCLIP vs. path ensembles.</b> The visual path ensemble gives more complete masks with clearer boundaries. The text path
+        ensemble fixes the class but leaves noise around the object; combining both (V&amp;T) recovers the boundary and removes most of the noise.</figcaption>
+    </figure>
+
+    <h3 class="title">Ablation (ProxyCLIP, VOC21 / Cityscapes)</h3>
+    <div class="abl" id="ablation"></div>
+    <p class="cap">Shaded rows are the default settings. Results change little across \(K\), \(R\), \(\sigma\) and \(\gamma\); early attention paths
+      (L3+L4) are the best locality prior.</p>
+  </div>
+</section>
+
+<!-- ===================== BibTeX ===================== -->
+<section class="section chapter" id="bibtex">
+  <div class="container content">
+    <h2 class="title">BibTeX</h2>
+<pre><button class="copy" type="button" id="copyBib">Copy</button><code id="bib">@inproceedings{lee2027pathclip,
+  title     = {PathCLIP: Decomposing and Aggregating Computational Paths for Training-Free Open-Vocabulary Semantic Segmentation},
+  author    = {Lee, ByeongCheol and Hyun, Sangeek and Seo, Kangmin and Heo, Jae-Pil},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</code></pre>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <h5>Acknowledgements</h5>
+    <p>This work was supported in part by MSIT/IITP (No. RS-2020-II201821, RS-2019-II190421, RS-2024-00459618, RS-2024-00437633, RS-2024-00437102,
+      RS-2026-25549037, RS-2025-25442569), MSIT/NIPA (No. RS-2026-25621569), and KNPA/KIPoT (No. RS-2025-25393280). This work was also supported by
+      the Technology Innovation Program (RS-2024-00468747) funded by the Ministry of Trade Industry &amp; Energy (MOTIE, Korea).</p>
+    <p>Page layout follows the <a href="https://2btlfe.github.io/Sweet-Dream/">Sweet Dream</a> project page and the
+      <a href="https://nerfies.github.io/">Nerfies</a> template.</p>
+    <p class="legal">CONFIDENTIAL AND PROPRIETARY © <span id="year"></span> Nota Inc.<br>Unauthorized use, copying, or disclosure is prohibited.</p>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Video slot: show the overview figure until static/videos/pathclip.mp4 exists.
+  const vid = document.getElementById('teaserVideo');
+  vid.addEventListener('error', () => document.getElementById('videoWrap').classList.add('missing'), true);
+  if (vid.error) document.getElementById('videoWrap').classList.add('missing');
+
+  // Tables from the paper (Tables 1, 3, 2).
+  const COLS = ['V21','C60','C-Obj','V20','C59','C-Stuff','City','ADE','Avg.'];
+  function buildTable(id, groups, rowLabels) {
+    const t = document.getElementById(id);
+    let html = '<thead><tr><th>Method</th>' + COLS.map(c => `<th${c==='Avg.'?' class="avg"':''}>${c}</th>`).join('') + '<th>&Delta;</th></tr></thead><tbody>';
+    for (const g of groups) {
+      const rows = g.rows;
+      // best / second best per column among rows of this group
+      const rank = COLS.map((_, c) => [...new Set(rows.map(r => r[c]))].sort((a, b) => b - a));
+      rows.forEach((r, i) => {
+        const cls = i === 0 ? 'base' : (i === rows.length - 1 ? 'ours group-end' : '');
+        html += `<tr class="${cls}"><td>${i === 0 ? g.name : rowLabels[i]}</td>`;
+        r.forEach((v, c) => {
+          let k = c === COLS.length - 1 ? 'avg' : '';
+          if (i > 0 && v === rank[c][0]) k += ' best'; else if (i > 0 && v === rank[c][1]) k += ' second';
+          html += `<td class="${k}">${v.toFixed(1)}</td>`;
+        });
+        const d = r[r.length - 1] - rows[0][r.length - 1];
+        html += `<td class="${i && d > 0.05 ? 'delta' : ''}">${i === 0 ? '&ndash;' : (d >= 0 ? '+' : '') + d.toFixed(1)}</td></tr>`;
+      });
+    }
+    t.innerHTML = html + '</tbody>';
+  }
+  buildTable('mainTable', [
+    { name: 'ClearCLIP', rows: [[51.8,32.6,33.0,80.9,35.9,23.9,30.3,16.7,38.1],[53.8,34.4,33.6,80.5,37.7,24.9,33.4,17.1,39.4],
+      [53.3,33.6,34.4,81.1,37.0,24.7,32.1,17.2,39.2],[52.1,33.0,32.8,82.8,36.7,24.2,31.6,16.7,38.7],[54.3,34.2,34.0,83.0,38.1,25.1,33.5,17.1,39.9]] },
+    { name: 'ProxyCLIP', rows: [[61.3,35.3,37.5,80.3,39.1,26.5,38.1,20.2,42.3],[62.9,37.0,37.3,79.8,40.8,27.5,41.5,20.9,43.5],
+      [63.3,36.7,38.5,81.2,40.3,27.3,40.3,20.7,43.5],[64.0,36.3,37.8,82.0,40.1,27.0,39.6,20.4,43.4],[65.6,37.6,38.8,83.1,41.5,28.0,41.7,21.0,44.6]] },
+    { name: 'SCLIP', rows: [[59.6,31.7,33.5,81.5,34.5,22.8,32.3,16.5,39.1],[59.6,33.4,32.6,79.7,36.1,22.0,36.9,16.5,39.6],
+      [59.8,32.9,34.1,82.3,36.0,23.3,34.9,16.7,40.0],[58.5,31.7,33.2,80.2,34.9,23.3,34.6,16.8,39.1],[58.6,33.0,33.7,81.5,36.8,23.9,36.9,17.4,40.2]] },
+    { name: 'GLA-CLIP', rows: [[66.3,36.1,37.7,84.2,39.9,26.9,40.8,20.0,44.0],[67.9,37.0,37.9,83.1,40.8,27.4,43.3,20.3,44.7],
+      [67.5,36.8,38.1,84.5,40.8,27.6,43.2,20.3,44.8],[65.5,36.1,36.8,83.5,40.8,27.5,41.7,20.1,44.0],[66.1,36.9,37.4,84.3,41.9,28.2,43.9,20.6,44.9]] },
+  ], ['', '+ Multi-layer', '+ Visual Path', '+ Text Path', '+ Visual + Text (PathCLIP)']);
+  buildTable('backboneTable', [
+    { name: 'MetaCLIP ViT-B/16', rows: [[63.3,37.5,38.4,80.9,40.8,28.1,40.2,22.5,44.0],[64.4,39.1,39.1,81.4,41.2,28.1,41.2,22.7,44.6],
+      [64.0,37.4,38.5,81.7,41.0,28.7,41.0,22.7,44.4],[65.7,37.9,39.0,83.3,41.6,28.8,42.8,22.9,45.2]] },
+    { name: 'CLIP ViT-L/14', rows: [[60.6,34.5,38.8,83.2,37.7,25.8,40.3,22.6,42.9],[66.7,38.1,41.5,85.3,41.8,28.1,43.3,23.9,46.1],
+      [60.2,34.5,37.7,84.1,38.1,26.1,41.6,23.2,43.2],[67.5,38.4,41.1,85.4,42.2,28.4,43.5,24.3,46.4]] },
+  ], ['', '+ Visual Path', '+ Text Path', '+ Visual + Text (PathCLIP)']);
+
+  const ABL = [
+    ['(a) Pseudo regions \\(K\\)', [['5',63.3,40.3,1],['7',63.4,40.8],['9',63.6,40.4]]],
+    ['(b) Rounds \\(R\\)', [['3',63.3,40.3],['5',63.3,40.3,1],['7',63.3,40.3]]],
+    ['(c) Bound \\(\\sigma\\)', [['0.0',62.9,40.2],['0.2',63.3,40.3,1],['1.0',63.3,40.1]]],
+    ['(d) Min text weight \\(\\gamma\\)', [['0.3',64.3,39.6],['0.5',64.0,39.6,1],['0.7',62.6,39.1]]],
+    ['(e) Proxy images \\(N_{\\mathrm{img}}\\)', [['50',62.7,40.4],['150',63.3,40.3,1],['300',63.5,41.5]]],
+    ['(f) Locality prior', [['L3+L4 attn',63.3,40.3,1],['L3+L4 ffn',63.4,39.7],['L9+L10 attn',62.7,39.6]]],
+  ];
+  document.getElementById('ablation').innerHTML = ABL.map(([title, rows]) => {
+    const best = [1, 2].map(c => Math.max(...rows.map(r => r[c])));
+    return `<div class="table-wrap" style="margin:0"><table class="results"><thead><tr><th>${title}</th><th>VOC</th><th>City</th></tr></thead><tbody>` +
+      rows.map(r => `<tr${r[3] ? ' class="ours"' : ''}><td>${r[0]}</td>` +
+        [1, 2].map(c => `<td class="${r[c] === best[c - 1] ? 'best' : ''}">${r[c].toFixed(1)}</td>`).join('') + '</tr>').join('') +
+      '</tbody></table></div>';
+  }).join('');
+
+  document.getElementById('copyBib').addEventListener('click', e => {
+    navigator.clipboard.writeText(document.getElementById('bib').textContent);
+    e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 1500);
+  });
+
+  // Highlight the current section in the sticky nav.
+  const links = [...document.querySelectorAll('.chapters a')];
+  const obs = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('section[id]').forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
